@@ -1,7 +1,9 @@
-﻿# 手把手：把本项目上传到 GitHub（Windows 优先）
+# 手把手：把本项目上传到 GitHub（Windows 优先）
 
 > 目标：把代码、模型、工具、数据（处理后的）、文档和模型包上传到 GitHub；别人 `git clone` 后能按 README 直接运行；模型包可作为 Release 资产供精简克隆拉取。  
 > 适合第一次用 GitHub 的人；照抄命令即可。默认项目目录：`D:\veiledia\Hanako_Shan_Workplace\sklearn\our_agent`。
+>
+> **当前状态（2026-12-26）**：本仓库已 push 到 `xuwanqianme/college_students_planning_agent_tryout0`，并已发布 **Release v2.0.0**（资产 `state_model_v2_bundle.zip`）。下面步骤仍适用于后续更新或迁移到新仓库。
 
 ---
 

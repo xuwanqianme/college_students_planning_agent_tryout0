@@ -1,4 +1,4 @@
-﻿# 精力预测 · 日程规划智能体
+# 精力预测 · 日程规划智能体
 
 > 一个可部署的开源课程项目：**自建 GBDT 预测睡眠/体力/认知精力，LLM 通过 9 个工具查数据、做预测、排日程、留反馈**。  
 > 模型负责给分，工具负责取数和算时间，LLM 负责理解/调度/解释，程序负责安全、日志与评估。
@@ -8,10 +8,13 @@
 [![Tools](https://img.shields.io/badge/tools-9-0f766e)](#6-llm-工具与-agent-实现)
 [![LLM](https://img.shields.io/badge/LLM-auto%20%7C%20DeepSeek%20%7C%20Mock-111827)](#7-llm-接入与-api-配置)
 [![Tests](https://img.shields.io/badge/tests-30%20passed-15803d)](#10-复现测试与评估)
+[![Release](https://img.shields.io/badge/release-v2.0.0-0f766e)](https://github.com/xuwanqianme/college_students_planning_agent_tryout0/releases/tag/v2.0.0)
 
 ![UI 初始界面](docs/ui_initial.png)
 
 **快速入口**：`git clone` → `pip install -r requirements.txt` → `python start.py`。首次启动会自动检查模型、检测 API、打开浏览器；右上角 **⚙ 设置 / API** 可随时配置 LLM、拉取模型包。
+
+> 已发布 Release [v2.0.0](https://github.com/xuwanqianme/college_students_planning_agent_tryout0/releases/tag/v2.0.0)：模型/工具包 `state_model_v2_bundle.zip`（7.24 MB，SHA256 `c4d6d6c6…`）。仓库本身已含 `models/`、`data/processed/`、`data/virtual_health/` 与 `dist/`，普通 clone 可直接运行；Release 供精简克隆/换机器使用。
 
 ---
 
@@ -570,7 +573,7 @@ git push -u origin main
 然后：
 
 1. 本仓库的 `config.yaml` 已填 `assets.github_repo: xuwanqianme/college_students_planning_agent_tryout0`（fork/改名后改成你的）；
-2. GitHub → **Releases** → Draft new release（tag `v2.0.0`）→ 上传 `dist/state_model_v2_bundle.zip` → Publish；
+2. 本仓库已发布 **Release v2.0.0**，资产 `state_model_v2_bundle.zip` 已上传；模型/数据更新后，在 GitHub → **Releases** 重新生成/上传即可；
 3. 其他人：`git clone` → `pip install -r requirements.txt` → `python start.py`；如果仓库不含模型，运行 `python scripts/fetch_model.py`。
 
 **提交前务必确认**：
@@ -632,6 +635,6 @@ git push -u origin main
 Zhao, Chong; Cardei, Maria; Clark, Matthew; Yan, Runze; Doryab, Afsaneh. *Biobehavioral Rhythms in Everyday Life: Data and Models for Capturing Cyclic Behavior in Naturalistic Settings.* Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies (IMWUT), 2025. DOI: [10.1145/3770698](https://doi.org/10.1145/3770698). Dataset: <https://github.com/HAI-lab-UVA/Human-Rhythms-Dataset>.
 
 本项目仅用于课程作业；状态预测是日级自评估计，不是医学诊断，不做因果结论。
-#   c o l l e g e _ s t u d e n t s _ p l a n n i n g _ a g e n t _ t r y o u t 0 
- 
- 
+# college_students_planning_agent_tryout0
+
+
