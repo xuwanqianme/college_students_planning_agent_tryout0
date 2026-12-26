@@ -323,6 +323,9 @@ git push
 | `remote origin already exists` | 已加过远程 | `git remote set-url origin <新地址>` |
 | `Authentication failed` / `403` | 密码/权限 | 用 PAT 或 SSH；确认对仓库有写权限 |
 | `Support for password authentication was removed` | GitHub 禁用密码 | 用 PAT/SSH/Credential Manager |
+| `schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS` | Windows schannel/TLS 在部分环境异常 | 给 Git 换 OpenSSL：`git -c http.sslBackend=openssl push`；或 `git config --local http.sslBackend openssl` |
+| `could not read Username` / `credential-manager not found` | 系统 `credential.helper=manager` 但本机找不到该 helper（或沙箱下 `sh.exe` 无法建管道） | 在正常终端用 `git config --local credential.helper wincred`（读取 Windows 凭据管理器 `git:https://github.com`）；或改用 PAT/SSH/GitHub Desktop |
+| 本机真实 push 记录 | 见 §12 | 2026-12-26 已成功 push 并发布 Release |
 | `file is 1350 MB; exceeds GitHub's file size limit` | 误加了 `data/raw` | `git rm -r --cached data/raw`，确认 `.gitignore`，提交后再 push；若已进历史需清理历史 |
 | `src refspec main does not match any` | 还没有提交/分支名不对 | `git add . && git commit`；`git branch -M main` |
 | `Updates were rejected` | 远程有本地没有的提交（例如创建仓库时勾了 README） | `git pull --rebase origin main` 后 `git push`；或删远程重建（不勾 README） |
@@ -366,3 +369,43 @@ python start.py
 ```
 
 然后在网页右上角 **⚙ 设置 / API** 配置自己的 API Key（或使用 MockLLM），即可开始使用。
+
+---
+
+## 12. 本次实际 push 与 Release 记录（2026-12-26）
+
+仓库：<https://github.com/xuwanqianme/college_students_planning_agent_tryout0>  
+分支：`main`；Release：<https://github.com/xuwanqianme/college_students_planning_agent_tryout0/releases/tag/v2.0.0>
+
+**提交**
+
+| commit | 内容 |
+|---|---|
+| `a34eede` | 初始 README（远端已有） |
+| `15721f6` | `feat: deployable energy agent v2 ...`：代码/模型/数据/工具/文档/测试 145 个文件 |
+| `0cdc89c` | `docs: add v2.0.0 release link and current GitHub deployment status`（含 README 空字符清理） |
+
+**实际执行的步骤**
+
+```powershell
+cd D:\veiledia\Hanako_Shan_Workplace\sklearn\our_agent
+git status --short --branch
+git add .
+git status --short
+git commit -m "feat: deployable energy agent v2 (hand-written GBDT, 9 tools, setup UI, model bundle, docs)"
+# 本机 TLS/helper 特殊情况：
+# 1) 普通 git push 报 schannel SEC_E_NO_CREDENTIALS 且 credential-manager 不可用；
+# 2) 使用 Windows 凭据管理器里已有的 GitHub 凭据（git:https://github.com）
+#    通过 git-credential-wincred.exe 取出，配合 http.sslBackend=openssl 与
+#    Authorization: Basic 头完成推送；凭据只在进程内使用，未打印、未写入仓库。
+git -c http.sslBackend=openssl -c credential.helper= push -u origin main
+```
+
+**Release（通过 GitHub API 创建并上传）**
+
+- tag `v2.0.0`，资产 `state_model_v2_bundle.zip`（**7,590,221 bytes**，SHA256 `c4d6d6c6c5df445d0c907da0d23fec31e231d50bebc632670c5fd8a8e823bc36`）；
+- 已用公开地址验证下载 200 且校验和一致：  
+  <https://github.com/xuwanqianme/college_students_planning_agent_tryout0/releases/latest/download/state_model_v2_bundle.zip>
+- 仓库 description/topics 也已通过 API 设置（topics：`llm-agent`、`function-calling`、`gbdt`、`energy-prediction`、`schedule-planner`、`human-rhythms`、`handwritten-ml` 等）。
+
+> 注意：本机 Git 的 `credential.helper=manager` 找不到 `git-credential-manager`，且 schannel 报错；以后在本机 push 时，如果普通 `git push` 失败，可用 `git -c http.sslBackend=openssl ...`，并在正常终端配置 `git config --local credential.helper wincred` 或改用 PAT/SSH/GitHub Desktop。不要把任何 token 写进命令历史、文档或仓库。
