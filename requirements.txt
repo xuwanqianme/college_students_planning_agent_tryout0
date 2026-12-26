@@ -1,0 +1,13 @@
+# Core runtime (tested in: miniconda env "sklearn-env", Python 3.15.2, Windows 11)
+# NOTE: the project deliberately does NOT import scikit-learn for model training.
+#       The environment has scikit-learn installed, but the hand-written ridge /
+#       histogram-GBDT code uses only numpy.  See ASSUMPTIONS.md.
+numpy>=2.0
+pandas>=2.0
+joblib>=1.4
+PyYAML>=6.0
+tzdata>=2024.1
+
+# Optional: only used by scripts/make_plots.py to produce report figures.
+# Training, evaluation and the web UI do not import matplotlib.
+matplotlib>=3.8

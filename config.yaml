@@ -1,0 +1,82 @@
+project:
+  name: "精力预测与个性化日程规划智能体"
+  version: "2.0.0"
+  timezone: "America/New_York"
+  seed: 42
+  # 上传 GitHub 后填成 "你的用户名/仓库名"；用于 Release 模型包默认下载地址。
+  # 也可以留空，改用环境变量 MODEL_BUNDLE_URL 或 assets.bundle_url。
+  github_repo: "xuwanqianme/college_students_planning_agent_tryout0"
+
+# 模型/工具包分发（GitHub Release 或自定义 URL；本地 dist 包优先）
+assets:
+  # 例：https://github.com/<owner>/<repo>/releases/latest/download/state_model_v2_bundle.zip
+  bundle_url: ""
+  github_repo: "xuwanqianme/college_students_planning_agent_tryout0"
+  bundle_file: "dist/state_model_v2_bundle.zip"
+  gh_proxy: ""               # 可选：如 "https://gh-proxy.com"；仅用于 GitHub 下载加速
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  models_dir: "models"
+  logs_dir: "logs"
+  database: "data/agent.db"
+  weather_cache: "data/weather_cache"
+
+agent:
+  max_steps: 12
+  max_retries: 1
+  tool_timeout_sec: 20
+  prompt_version: "agent_prompt_v1"
+  llm:
+    # "auto" -> validate host keys (env/.env/DSH credentials) and use the first
+    # valid one; otherwise fall back to deterministic MockLLM.
+    provider: "auto"
+    base_url: "https://api.deepseek.com/v1"
+    model: "deepseek-chat"
+    api_key_env: "DEEPSEEK_API_KEY"
+    # When true, also look for a TONGJI_AI_API_KEY in ~/.dsh/.credentials.yaml
+    # (the DSH host credential store); keys are never printed or committed.
+    use_dsh_credentials: true
+    validate: true
+    validate_timeout_sec: 15
+    temperature: 0.2
+    timeout_sec: 90
+    max_tokens: 1600
+
+ui:
+  host: "127.0.0.1"
+  port: 8501
+  default_user: "a48"
+  default_current_date: "2022-04-28"
+  default_target_date: "2022-04-28"
+  default_city: "Charlottesville"
+  default_wake_time: "07:30"
+  default_bedtime: "23:30"
+  default_available_start: "08:00"
+  default_available_end: "22:00"
+
+weather:
+  city_coords:
+    Charlottesville: [38.0293, -78.4767]
+    Beijing: [39.9042, 116.4074]
+    Shanghai: [31.2304, 121.4737]
+    Shenzhen: [22.5431, 114.0579]
+    Guangzhou: [23.1291, 113.2644]
+    Hangzhou: [30.2741, 120.1551]
+    Nanjing: [32.0603, 118.7969]
+    Wuhan: [30.5928, 114.3055]
+    Chengdu: [30.5728, 104.0668]
+    Xi'an: [34.3416, 108.9398]
+  timeout_sec: 20
+  forecast_days: 16
+
+planner:
+  break_minutes: 10
+  wind_down_minutes: 30
+  max_block_minutes: 90
+  lunch_start: "12:00"
+  lunch_minutes: 30
+  dinner_start: "18:00"
+  dinner_minutes: 30
+  include_meals: true

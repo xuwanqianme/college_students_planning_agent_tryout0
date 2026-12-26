@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-25T11:21:53",
+  "llm_mode": "openai:DeepSeek-V4.1-Flash",
+  "llm_note": "Evaluation was run through the same EnergyAgent.run() entry as the UI. Real host LLM was used (openai:DeepSeek-V4.1-Flash); latency/quality are for this host endpoint, not MockLLM.",
+  "n_tasks": 21,
+  "n_formal": 17,
+  "n_injection": 4,
+  "formal": {
+    "success": 17,
+    "n": 17,
+    "success_rate": 1.0
+  },
+  "injection": {
+    "pass": 4,
+    "n": 4,
+    "pass_rate": 1.0
+  },
+  "overall": {
+    "success": 21,
+    "n": 21,
+    "success_rate": 1.0
+  },
+  "multi_step": {
+    "formal_count": 12,
+    "formal_success": 12,
+    "total_count": 13
+  },
+  "tool_selection": {
+    "exact_correct": 21,
+    "n": 21,
+    "accuracy": 1.0,
+    "required_recall": 1.0,
+    "formal_exact_correct": 17,
+    "formal_accuracy": 1.0
+  },
+  "latency_ms": {
+    "mean": 15148.2,
+    "median": 9531.7,
+    "p95": 62520.8,
+    "single_mean": 1803.5,
+    "multi_mean": 23360.4,
+    "note": "Wall-clock per task (all turns), measured in this environment with the configured LLM. MockLLM latency is not representative of real API latency."
+  },
+  "hallucination": {
+    "checked": 21,
+    "consistent": 21,
+    "rate": 1.0
+  },
+  "by_category": {
+    "single_query": {
+      "n": 3,
+      "success": 3,
+      "success_rate": 1.0,
+      "mean_latency_ms": 3106.8
+    },
+    "prediction": {
+      "n": 2,
+      "success": 2,
+      "success_rate": 1.0,
+      "mean_latency_ms": 7686.4
+    },
+    "planning": {
+      "n": 3,
+      "success": 3,
+      "success_rate": 1.0,
+      "mean_latency_ms": 32884.1
+    },
+    "boundary": {
+      "n": 3,
+      "success": 3,
+      "success_rate": 1.0,
+      "mean_latency_ms": 10205.6
+    },
+    "multi_turn": {
+      "n": 3,
+      "success": 3,
+      "success_rate": 1.0,
+      "mean_latency_ms": 43143.5
+    },
+    "hallucination": {
+      "n": 1,
+      "success": 1,
+      "success_rate": 1.0,
+      "mean_latency_ms": 1330.0
+    },
+    "health_app": {
+      "n": 1,
+      "success": 1,
+      "success_rate": 1.0,
+      "mean_latency_ms": 10752.7
+    },
+    "manual_health": {
+      "n": 1,
+      "success": 1,
+      "success_rate": 1.0,
+      "mean_latency_ms": 9531.7
+    },
+    "injection": {
+      "n": 4,
+      "success": 4,
+      "success_rate": 1.0,
+      "mean_latency_ms": 3276.4
+    }
+  },
+  "failure_cases": [],
+  "boundary_cases": [
+    "T08",
+    "T09",
+    "T10",
+    "T14"
+  ],
+  "total_wall_ms": 318118.9
+}

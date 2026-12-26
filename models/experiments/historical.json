@@ -1,0 +1,49 @@
+{
+  "v1": {
+    "description": "Previous v1 artifact (all three targets selected pure GBDT; no hybrid/cold-start fallback). Before this model-improvement pass.",
+    "selected": {
+      "sleep_quality": {
+        "type": "gbdt",
+        "validation_ppMAE": 0.5066,
+        "test": {
+          "known_user_test": 0.5626,
+          "new_user_with_history": 0.6584,
+          "new_user_cold_start": 0.928
+        }
+      },
+      "physical_energy": {
+        "type": "gbdt",
+        "validation_ppMAE": 0.5865,
+        "test": {
+          "known_user_test": 0.6079,
+          "new_user_with_history": 0.5772,
+          "new_user_cold_start": 0.6595
+        }
+      },
+      "cognitive_energy": {
+        "type": "gbdt",
+        "validation_ppMAE": 0.6228,
+        "test": {
+          "known_user_test": 0.663,
+          "new_user_with_history": 0.5432,
+          "new_user_cold_start": 0.7156
+        }
+      }
+    }
+  },
+  "diagnostic_pure_r14": {
+    "description": "Diagnostic run before the project constraint was clarified: sleep_quality was allowed to select a pure personal 14-day median baseline. NOT the final model; shown for honesty. Even this pure baseline did not beat the personal 7-day median on the test period (0.5525 vs 0.5224).",
+    "selected": {
+      "sleep_quality": {
+        "type": "personal_baseline",
+        "baseline": "personal_14d_median",
+        "validation_ppMAE": 0.4338,
+        "test": {
+          "known_user_test": 0.5525,
+          "new_user_with_history": 0.6548,
+          "new_user_cold_start": 0.7791
+        }
+      }
+    }
+  }
+}

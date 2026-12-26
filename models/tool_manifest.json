@@ -1,0 +1,473 @@
+{
+  "generated_at": "2026-12-26T00:44:03+0800",
+  "bundle_version": "state_model_v2",
+  "llm_protocol": "OpenAI-compatible Chat Completions + Function Calling",
+  "tool_count": 9,
+  "tool_order": [
+    "get_context",
+    "get_health_history",
+    "get_weather",
+    "get_external_events",
+    "get_health_app_data",
+    "predict_state",
+    "estimate_task",
+    "plan_day",
+    "save_feedback"
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_context",
+        "description": "读取当前会话的授权用户、当前日期、目标日、城市、偏好、起床/就寝时间、任务与缺失项。只读当前用户，不读未来数据。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_health_history",
+        "description": "读取目标日之前（不含目标日问卷标签）的近期健康/行为摘要：历史问卷、主睡眠、步数、静息心率。只读当前授权用户。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "string",
+              "description": "当前授权用户ID（必须是会话用户）"
+            },
+            "target_date": {
+              "type": "string",
+              "format": "date",
+              "description": "目标日 YYYY-MM-DD"
+            },
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14,
+              "description": "回看天数，默认7"
+            }
+          },
+          "required": [
+            "user_id",
+            "target_date"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "获取目标日09:00小时天气与前一日日级天气（温度°C、降水mm、风速km/h、湿度、云量、天气码）。数据集日期用存档天气；实时日期用Open-Meteo。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string",
+              "description": "城市名，默认Charlottesville"
+            },
+            "target_date": {
+              "type": "string",
+              "format": "date",
+              "description": "目标日 YYYY-MM-DD"
+            }
+          },
+          "required": [
+            "target_date"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_external_events",
+        "description": "获取目标日的校园日历事件（考试/假期/停课等，可提前获知）与截至前一日的疫情滞后指标；不返回未来数据。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_date": {
+              "type": "string",
+              "format": "date",
+              "description": "目标日 YYYY-MM-DD"
+            }
+          },
+          "required": [
+            "target_date"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_health_app_data",
+        "description": "模拟读取健康App：从 data/virtual_health/health_records.csv 随机读取当前用户/目标日的模拟生理数据（睡眠、静息心率、步数等）。仅当 health_source=health_app 时使用；返回 health_context 供 predict_state 使用。数据是模拟的，不用于训练。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "string",
+              "description": "当前授权用户ID"
+            },
+            "target_date": {
+              "type": "string",
+              "format": "date",
+              "description": "目标日 YYYY-MM-DD"
+            },
+            "record_id": {
+              "type": "string",
+              "description": "可选；UI预览时传入，保证与预览记录一致；不传则随机读取"
+            }
+          },
+          "required": [
+            "user_id",
+            "target_date"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "predict_state",
+        "description": "调用自训练模型，返回目标日09:00的睡眠质量、体力精力、认知精力预测（分数、80%区间、置信度、关联因素、缺失项）。工具内部构建特征；不接收目标日问卷标签；分数只能来自本工具。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "string",
+              "description": "当前授权用户ID"
+            },
+            "target_date": {
+              "type": "string",
+              "format": "date",
+              "description": "目标日 YYYY-MM-DD"
+            },
+            "decision_time": {
+              "type": "string",
+              "format": "date-time",
+              "description": "必须为目标日 09:00:00（本地时间）"
+            },
+            "runtime_context": {
+              "type": "object",
+              "description": "生理数据覆盖：sleep_last_night_minutes、sleep_efficiency、resting_hr、steps_prev_day_total、steps_today_until_T、source（user_report/manual/health_app）、health_app_record_id。仅这些字段会用于模型；其他字段进入 ignored_context。"
+            },
+            "history_ref": {
+              "type": "string",
+              "description": "可选，历史摘要引用"
+            },
+            "weather_ref": {
+              "type": "string",
+              "description": "可选，get_weather返回的weather_ref"
+            },
+            "events_ref": {
+              "type": "string",
+              "description": "可选，事件引用"
+            }
+          },
+          "required": [
+            "user_id",
+            "target_date",
+            "decision_time"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "estimate_task",
+        "description": "估算任务时长与负荷。来源优先级：用户给定 > 历史 > 活动模板 > LLM初值；工具会校验并限制在5–240分钟。LLM不得自己手算时长。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "type": "string",
+              "description": "任务标题"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "study",
+                "assignment",
+                "reading",
+                "class",
+                "meeting",
+                "exercise",
+                "social",
+                "rest",
+                "meal",
+                "commute",
+                "sleep_prep",
+                "other"
+              ]
+            },
+            "duration_minutes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 240,
+              "description": "用户明确给出的时长（最高优先级）"
+            },
+            "energy_demand": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "llm_initial_minutes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 240,
+              "description": "仅当无用户值/历史/模板时的初始猜测"
+            }
+          },
+          "required": [
+            "task"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "plan_day",
+        "description": "确定性排程：根据目标日状态、固定事件、可用时段、任务时长/优先级/负荷、偏好，输出时间块、冲突、未排入任务、警告与备选。LLM不得自己算时间；必须先调用estimate_task得到时长，并在需要状态时先调用predict_state。tasks 必须至少 1 项；用户没有给出任何任务时不要调用本工具，应先追问任务。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "wake_time": {
+              "type": "string",
+              "description": "起床时间 HH:MM，默认07:30"
+            },
+            "bedtime": {
+              "type": "string",
+              "description": "就寝时间 HH:MM，默认23:30"
+            },
+            "available_slots": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ]
+              }
+            },
+            "fixed_events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  },
+                  "energy_demand": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "start",
+                  "end"
+                ]
+              }
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "duration_minutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 480
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  },
+                  "energy_demand": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "preferred_window": {
+                    "type": "string",
+                    "enum": [
+                      "morning",
+                      "afternoon",
+                      "evening",
+                      "any"
+                    ]
+                  },
+                  "category": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "duration_minutes"
+                ]
+              }
+            },
+            "preferences": {
+              "type": "object"
+            },
+            "predicted_state": {
+              "type": "object"
+            },
+            "current_energy": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "sleep_minutes": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "target_date",
+            "tasks"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "save_feedback",
+        "description": "保存用户对预测的纠正/反馈；不覆盖原预测；只写当前授权用户。用户回答校准问题或纠正睡眠/当前状态时调用。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "prediction_id": {
+              "type": "string",
+              "description": "predict_state 返回的 prediction_id"
+            },
+            "feedback": {
+              "type": "object",
+              "description": "可含 corrected_sleep_quality/corrected_physical_energy/corrected_cognitive_energy (1-5)、sleep_minutes (0-900)、current_energy (low/medium/high)、note"
+            },
+            "timestamp": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": {
+              "type": "string",
+              "description": "user 或 calibration"
+            }
+          },
+          "required": [
+            "prediction_id",
+            "feedback"
+          ]
+        }
+      }
+    }
+  ],
+  "model": {
+    "version": "state_model_v2",
+    "name": "大学生日级状态预测模型",
+    "targets": [
+      "sleep_quality",
+      "physical_energy",
+      "cognitive_energy"
+    ],
+    "feature_count": 93,
+    "artifact_interface": {
+      "version": "state_model_v2",
+      "backward_compatible": "predict_from_features still accepts v1 artifacts (type 'ridge'/'gbdt' without blend/cold_start).",
+      "model_spec_types": [
+        "ridge",
+        "gbdt",
+        "personal_baseline",
+        "global_median"
+      ],
+      "note": "personal_baseline is supported for backward compatibility and diagnostics but is not selected for warm predictions in this build.",
+      "new_optional_keys": {
+        "baseline": "{kind: personal_median|shrunk_personal_median|global_median, feature, fallback, alpha?, value?} for type=personal_baseline",
+        "blend": "{kind, feature, fallback, weight} where prediction = weight * base_model + (1-weight) * baseline",
+        "cold_start": "per-target spec used when a row has no usable personal history; may be global_median or a context-only model with its own feature_names"
+      },
+      "routing": "predict_from_features and predict_batch use the cold_start spec when data_completeness<=0 or all of q2/q3/q4_prev1, sleep_minutes_asleep, steps_prev_day_total, resting_hr_prev are missing; otherwise the main spec.",
+      "predict_state_output": "unchanged fields: predictions/top_factors/top_factor_labels/missing_features/data_completeness/warnings; per-target score/interval/confidence/top_factors/top_factor_labels/interval_width.",
+      "inference_module": "src/ml/inference.py; predict_batch(artifact, df) added for consistent offline evaluation."
+    },
+    "selected_models": {
+      "sleep_quality": {
+        "type": "gbdt+personal_baseline",
+        "blend": {
+          "kind": "personal_median",
+          "feature": "q2_roll14_median",
+          "fallback": 4.0,
+          "weight": 0.85
+        }
+      },
+      "physical_energy": {
+        "type": "gbdt+personal_baseline",
+        "blend": {
+          "kind": "personal_median",
+          "feature": "q4_roll14_median",
+          "fallback": 3.0,
+          "weight": 0.85
+        }
+      },
+      "cognitive_energy": {
+        "type": "gbdt",
+        "blend": null
+      }
+    }
+  },
+  "runtime_notes": [
+    "predict_state is the only source of 1-5 state scores; the LLM must not invent them.",
+    "plan_day is deterministic; the LLM must not compute schedule times itself.",
+    "get_health_app_data reads synthetic records from data/virtual_health; not used for training.",
+    "save_feedback never overwrites the original prediction."
+  ]
+}

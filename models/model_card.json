@@ -1,0 +1,652 @@
+{
+  "name": "大学生日级状态预测模型",
+  "version": "state_model_v2",
+  "created_at": "2026-12-25T11:02:10+0800",
+  "task": "Predict same-day sleep quality, physical energy and cognitive energy (1-5) at 09:00 local time.",
+  "targets": {
+    "sleep_quality": "睡眠质量",
+    "physical_energy": "体力精力",
+    "cognitive_energy": "认知精力"
+  },
+  "data": {
+    "source": "Human Rhythms Dataset (Zhao et al., IMWUT 2025, DOI 10.1145/3770698)",
+    "labels": "Daily survey Q2/Q4/Q3 self-reports (1-5)",
+    "rows": {
+      "train_rows": 18428,
+      "validation_rows": 726,
+      "known_user_test_rows": 452,
+      "new_user_with_history_rows": 755,
+      "new_user_cold_start_rows": 755,
+      "participants": {
+        "train": 124,
+        "validation": 22,
+        "known_user_test": 14,
+        "new_user_test": 31
+      }
+    },
+    "split": "20% participants held out as new users; remaining users split by date 70/15/15; no random person-day shuffle."
+  },
+  "model_family": {
+    "ridge": "hand-written weighted ridge regression (closed-form), median imputation + missing indicators + standardisation",
+    "gbdt": "hand-written histogram gradient boosted regression trees (squared or Huber loss), native missing handling, early stopping, 3-seed average",
+    "personal_baseline": "personal 7-day or 14-day median of the target survey history, falling back to the training global median when history is missing; reported for comparison, never selected as the warm predictor because the project requires the self-built model to be called",
+    "hybrid": "weighted average of the GBDT ensemble and the personal 14-day median; model weight is 0.85-0.95 and is selected on validation",
+    "cold_start": "per-target fallback for rows with no usable personal history; training global median unless a context-only model beats it on history-masked validation"
+  },
+  "feature_count": 93,
+  "feature_groups": {
+    "time": 9,
+    "survey_history": 37,
+    "sleep": 14,
+    "heart_rate": 4,
+    "steps": 6,
+    "weather": 17,
+    "events": 4,
+    "covid": 2
+  },
+  "selection": "Validation per-person MAE. ML candidate: GBDT (or GBDT+personal-baseline hybrid) must beat ridge by >0.005; hybrid must beat pure GBDT by >0.001. The ML candidate is always used for warm predictions (pure personal baselines are reported for comparison only, because the project requires the self-built model to be called by the tool). Cold start: training global median is kept unless a context-only model beats it by >0.010 on history-masked validation. Test splits evaluated once for the selected model/fallback.",
+  "selected_models": {
+    "sleep_quality": {
+      "type": "gbdt+personal_baseline",
+      "detail": "hybrid",
+      "config": {
+        "max_depth": 4,
+        "learning_rate": 0.06,
+        "n_estimators": 250,
+        "min_samples_leaf": 25,
+        "min_samples_split": 50,
+        "l2": 1.0,
+        "subsample": 0.9,
+        "max_features": 0.65,
+        "n_iter_no_change": 20,
+        "tol": 0.0001,
+        "loss": "huber",
+        "huber_delta": 1.5
+      },
+      "baseline": null,
+      "blend": {
+        "kind": "personal_median",
+        "feature": "q2_roll14_median",
+        "fallback": 4.0,
+        "weight": 0.85
+      },
+      "validation": {
+        "n": 726,
+        "n_persons": 22,
+        "per_person_mae": 0.4876598262984339,
+        "per_person_mae_std": 0.22774584556141425,
+        "per_day_mae": 0.5399050356465365,
+        "rmse": 0.7459049164261197,
+        "hit_pm1": 0.8553719008264463,
+        "low_score_recall": 0.0,
+        "low_score_precision": null,
+        "low_score_support": 35,
+        "spearman": 0.5617702179837373,
+        "mean_pred": 4.089214543585132,
+        "mean_actual": 4.128099173553719
+      },
+      "test": {
+        "known_user_test": {
+          "n": 452,
+          "n_persons": 14,
+          "per_person_mae": 0.5603427755585069,
+          "per_person_mae_std": 0.20134602805805138,
+          "per_day_mae": 0.5165551253147089,
+          "rmse": 0.7087710063718071,
+          "hit_pm1": 0.8628318584070797,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 17,
+          "spearman": 0.4738952766878503,
+          "mean_pred": 4.1132070174600495,
+          "mean_actual": 4.097345132743363,
+          "interval_coverage": 0.7920353982300885,
+          "interval_width_mean": 1.6149321121514233
+        },
+        "new_user_with_history": {
+          "n": 755,
+          "n_persons": 31,
+          "per_person_mae": 0.6444647973593011,
+          "per_person_mae_std": 0.23763112270258122,
+          "per_day_mae": 0.6121250103145521,
+          "rmse": 0.8279024844992076,
+          "hit_pm1": 0.8092715231788079,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 79,
+          "spearman": 0.6217348594079558,
+          "mean_pred": 3.9784799029336635,
+          "mean_actual": 3.9509933774834436,
+          "interval_coverage": 0.7549668874172185,
+          "interval_width_mean": 1.6073987462012687
+        },
+        "new_user_cold_start": {
+          "n": 755,
+          "n_persons": 31,
+          "per_person_mae": 0.7790671512654969,
+          "per_person_mae_std": 0.30989924692688897,
+          "per_day_mae": 0.7801324503311259,
+          "rmse": 1.041522065018562,
+          "hit_pm1": 0.895364238410596,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 79,
+          "spearman": null,
+          "mean_pred": 4.0,
+          "mean_actual": 3.9509933774834436,
+          "interval_coverage": 0.895364238410596,
+          "interval_width_mean": 2.0
+        }
+      },
+      "cold_start": {
+        "type": "global_median",
+        "validation": {
+          "n": 726,
+          "n_persons": 22,
+          "per_person_mae": 0.5584902769443777,
+          "per_person_mae_std": 0.2723288154198406,
+          "per_day_mae": 0.6184573002754821,
+          "rmse": 0.8868491288885998,
+          "hit_pm1": 0.9517906336088154,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 35,
+          "spearman": null,
+          "mean_pred": 4.0,
+          "mean_actual": 4.128099173553719
+        },
+        "residual_q10": -1.0,
+        "residual_q90": 1.0,
+        "candidates": {
+          "global_median": {
+            "type": "global_median",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.5584902769443777,
+              "per_person_mae_std": 0.2723288154198406,
+              "per_day_mae": 0.6184573002754821,
+              "rmse": 0.8868491288885998,
+              "hit_pm1": 0.9517906336088154,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 35,
+              "spearman": null,
+              "mean_pred": 4.0,
+              "mean_actual": 4.128099173553719
+            },
+            "config": {},
+            "value": 4.0
+          },
+          "cold_gbdt": {
+            "type": "gbdt",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.5678579620913912,
+              "per_person_mae_std": 0.26828610085294463,
+              "per_day_mae": 0.6279383095816666,
+              "rmse": 0.8865791853638385,
+              "hit_pm1": 0.6955922865013774,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 35,
+              "spearman": 0.05736105428297101,
+              "mean_pred": 3.9989941441046035,
+              "mean_actual": 4.128099173553719
+            },
+            "config": {
+              "max_depth": 2,
+              "learning_rate": 0.03,
+              "n_estimators": 300,
+              "min_samples_leaf": 100,
+              "min_samples_split": 200,
+              "l2": 10.0,
+              "subsample": 0.8,
+              "max_features": 0.8,
+              "n_iter_no_change": 20,
+              "tol": 0.0001
+            },
+            "value": null
+          },
+          "cold_ridge": {
+            "type": "ridge",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.5882930958100384,
+              "per_person_mae_std": 0.23291182302227004,
+              "per_day_mae": 0.6391621266287144,
+              "rmse": 0.8717271467820491,
+              "hit_pm1": 0.8209366391184573,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 35,
+              "spearman": 0.11175869022551987,
+              "mean_pred": 4.110271148898326,
+              "mean_actual": 4.128099173553719
+            },
+            "config": {
+              "alpha": 100.0
+            },
+            "value": null
+          }
+        }
+      }
+    },
+    "physical_energy": {
+      "type": "gbdt+personal_baseline",
+      "detail": "hybrid",
+      "config": {
+        "max_depth": 4,
+        "learning_rate": 0.06,
+        "n_estimators": 250,
+        "min_samples_leaf": 25,
+        "min_samples_split": 50,
+        "l2": 1.0,
+        "subsample": 0.9,
+        "max_features": 0.65,
+        "n_iter_no_change": 20,
+        "tol": 0.0001,
+        "loss": "huber",
+        "huber_delta": 1.5
+      },
+      "baseline": null,
+      "blend": {
+        "kind": "personal_median",
+        "feature": "q4_roll14_median",
+        "fallback": 3.0,
+        "weight": 0.85
+      },
+      "validation": {
+        "n": 726,
+        "n_persons": 22,
+        "per_person_mae": 0.5809803441817386,
+        "per_person_mae_std": 0.2988897977340306,
+        "per_day_mae": 0.6348368906256476,
+        "rmse": 0.8292317082317341,
+        "hit_pm1": 0.7823691460055097,
+        "low_score_recall": 0.0045662100456621,
+        "low_score_precision": 0.3333333333333333,
+        "low_score_support": 219,
+        "spearman": 0.3679135736177009,
+        "mean_pred": 2.9511662919912025,
+        "mean_actual": 2.928374655647383
+      },
+      "test": {
+        "known_user_test": {
+          "n": 452,
+          "n_persons": 14,
+          "per_person_mae": 0.5998943042614465,
+          "per_person_mae_std": 0.17149175652971493,
+          "per_day_mae": 0.5863957589918591,
+          "rmse": 0.752917589281676,
+          "hit_pm1": 0.8141592920353983,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 150,
+          "spearman": 0.42791055609956136,
+          "mean_pred": 2.913938781605078,
+          "mean_actual": 2.8849557522123894,
+          "interval_coverage": 0.831858407079646,
+          "interval_width_mean": 2.041956239712157
+        },
+        "new_user_with_history": {
+          "n": 755,
+          "n_persons": 31,
+          "per_person_mae": 0.5750673645012098,
+          "per_person_mae_std": 0.3424915171943632,
+          "per_day_mae": 0.6045951605148598,
+          "rmse": 0.8253177170525384,
+          "hit_pm1": 0.7629139072847683,
+          "low_score_recall": 0.01904761904761905,
+          "low_score_precision": 1.0,
+          "low_score_support": 210,
+          "spearman": 0.3184399141648138,
+          "mean_pred": 2.9435019193847096,
+          "mean_actual": 2.933774834437086,
+          "interval_coverage": 0.7748344370860927,
+          "interval_width_mean": 2.0413043651514204
+        },
+        "new_user_cold_start": {
+          "n": 755,
+          "n_persons": 31,
+          "per_person_mae": 0.5565341666749518,
+          "per_person_mae_std": 0.4141554695850538,
+          "per_day_mae": 0.6039735099337749,
+          "rmse": 0.8840005393903242,
+          "hit_pm1": 0.9112582781456954,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 210,
+          "spearman": null,
+          "mean_pred": 3.0,
+          "mean_actual": 2.933774834437086,
+          "interval_coverage": 0.9112582781456954,
+          "interval_width_mean": 2.0
+        }
+      },
+      "cold_start": {
+        "type": "global_median",
+        "validation": {
+          "n": 726,
+          "n_persons": 22,
+          "per_person_mae": 0.5740511124348084,
+          "per_person_mae_std": 0.3729601026887961,
+          "per_day_mae": 0.6336088154269972,
+          "rmse": 0.9030099651970509,
+          "hit_pm1": 0.9090909090909091,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 219,
+          "spearman": null,
+          "mean_pred": 3.0,
+          "mean_actual": 2.928374655647383
+        },
+        "residual_q10": -1.0,
+        "residual_q90": 1.0,
+        "candidates": {
+          "global_median": {
+            "type": "global_median",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.5740511124348084,
+              "per_person_mae_std": 0.3729601026887961,
+              "per_day_mae": 0.6336088154269972,
+              "rmse": 0.9030099651970509,
+              "hit_pm1": 0.9090909090909091,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 219,
+              "spearman": null,
+              "mean_pred": 3.0,
+              "mean_actual": 2.928374655647383
+            },
+            "config": {},
+            "value": 3.0
+          },
+          "cold_gbdt": {
+            "type": "gbdt",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.5968228528403623,
+              "per_person_mae_std": 0.3670514512243013,
+              "per_day_mae": 0.6535566722077548,
+              "rmse": 0.9004177964149226,
+              "hit_pm1": 0.7079889807162535,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 219,
+              "spearman": null,
+              "mean_pred": 2.949714777698507,
+              "mean_actual": 2.928374655647383
+            },
+            "config": {
+              "max_depth": 2,
+              "learning_rate": 0.03,
+              "n_estimators": 300,
+              "min_samples_leaf": 100,
+              "min_samples_split": 200,
+              "l2": 10.0,
+              "subsample": 0.8,
+              "max_features": 0.8,
+              "n_iter_no_change": 20,
+              "tol": 0.0001
+            },
+            "value": null
+          },
+          "cold_ridge": {
+            "type": "ridge",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.6347017773034189,
+              "per_person_mae_std": 0.3690805751004406,
+              "per_day_mae": 0.7023398421189774,
+              "rmse": 0.9049178580666442,
+              "hit_pm1": 0.7079889807162535,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 219,
+              "spearman": 0.0683888295788933,
+              "mean_pred": 2.8186797281757334,
+              "mean_actual": 2.928374655647383
+            },
+            "config": {
+              "alpha": 10.0
+            },
+            "value": null
+          }
+        }
+      }
+    },
+    "cognitive_energy": {
+      "type": "gbdt",
+      "detail": "gbdt",
+      "config": {
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "n_estimators": 300,
+        "min_samples_leaf": 30,
+        "min_samples_split": 60,
+        "l2": 2.0,
+        "subsample": 0.85,
+        "max_features": 0.7,
+        "n_iter_no_change": 20,
+        "tol": 0.0001,
+        "weight_decay": 2.0
+      },
+      "baseline": null,
+      "blend": null,
+      "validation": {
+        "n": 726,
+        "n_persons": 22,
+        "per_person_mae": 0.6173219549149006,
+        "per_person_mae_std": 0.31124462814925946,
+        "per_day_mae": 0.6593906293005696,
+        "rmse": 0.8612103303590305,
+        "hit_pm1": 0.7520661157024794,
+        "low_score_recall": 0.005154639175257732,
+        "low_score_precision": 0.5,
+        "low_score_support": 194,
+        "spearman": 0.37926001838045453,
+        "mean_pred": 3.0301528484246822,
+        "mean_actual": 3.0234159779614327
+      },
+      "test": {
+        "known_user_test": {
+          "n": 452,
+          "n_persons": 14,
+          "per_person_mae": 0.6615068806883376,
+          "per_person_mae_std": 0.2558128146737248,
+          "per_day_mae": 0.6846273122954545,
+          "rmse": 0.8781944217946472,
+          "hit_pm1": 0.7168141592920354,
+          "low_score_recall": 0.006622516556291391,
+          "low_score_precision": 0.5,
+          "low_score_support": 151,
+          "spearman": 0.3761411856888807,
+          "mean_pred": 2.9597653055809334,
+          "mean_actual": 2.913716814159292,
+          "interval_coverage": 0.7876106194690266,
+          "interval_width_mean": 2.193777776576111
+        },
+        "new_user_with_history": {
+          "n": 755,
+          "n_persons": 31,
+          "per_person_mae": 0.5419948267551642,
+          "per_person_mae_std": 0.3459440059393616,
+          "per_day_mae": 0.576143974231331,
+          "rmse": 0.7944579964728985,
+          "hit_pm1": 0.7748344370860927,
+          "low_score_recall": 0.005,
+          "low_score_precision": 0.3333333333333333,
+          "low_score_support": 200,
+          "spearman": 0.37806939345479545,
+          "mean_pred": 2.9960441750229374,
+          "mean_actual": 2.966887417218543,
+          "interval_coverage": 0.823841059602649,
+          "interval_width_mean": 2.193640827263758
+        },
+        "new_user_cold_start": {
+          "n": 755,
+          "n_persons": 31,
+          "per_person_mae": 0.5517822165849059,
+          "per_person_mae_std": 0.39724639701184034,
+          "per_day_mae": 0.6,
+          "rmse": 0.8620013675255359,
+          "hit_pm1": 0.928476821192053,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 200,
+          "spearman": null,
+          "mean_pred": 3.0,
+          "mean_actual": 2.966887417218543,
+          "interval_coverage": 0.928476821192053,
+          "interval_width_mean": 2.0
+        }
+      },
+      "cold_start": {
+        "type": "global_median",
+        "validation": {
+          "n": 726,
+          "n_persons": 22,
+          "per_person_mae": 0.626996516165622,
+          "per_person_mae_std": 0.38612057788006615,
+          "per_day_mae": 0.6763085399449036,
+          "rmse": 0.9352302643643009,
+          "hit_pm1": 0.9008264462809917,
+          "low_score_recall": 0.0,
+          "low_score_precision": null,
+          "low_score_support": 194,
+          "spearman": null,
+          "mean_pred": 3.0,
+          "mean_actual": 3.0234159779614327
+        },
+        "residual_q10": -1.0,
+        "residual_q90": 1.0,
+        "candidates": {
+          "global_median": {
+            "type": "global_median",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.626996516165622,
+              "per_person_mae_std": 0.38612057788006615,
+              "per_day_mae": 0.6763085399449036,
+              "rmse": 0.9352302643643009,
+              "hit_pm1": 0.9008264462809917,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 194,
+              "spearman": null,
+              "mean_pred": 3.0,
+              "mean_actual": 3.0234159779614327
+            },
+            "config": {},
+            "value": 3.0
+          },
+          "cold_gbdt": {
+            "type": "gbdt",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.6446410456231789,
+              "per_person_mae_std": 0.36807965467720555,
+              "per_day_mae": 0.6900963568032814,
+              "rmse": 0.9315412525679481,
+              "hit_pm1": 0.6928374655647382,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 194,
+              "spearman": 0.12722361203517044,
+              "mean_pred": 3.0397953075939315,
+              "mean_actual": 3.0234159779614327
+            },
+            "config": {
+              "max_depth": 2,
+              "learning_rate": 0.03,
+              "n_estimators": 300,
+              "min_samples_leaf": 100,
+              "min_samples_split": 200,
+              "l2": 10.0,
+              "subsample": 0.8,
+              "max_features": 0.8,
+              "n_iter_no_change": 20,
+              "tol": 0.0001
+            },
+            "value": null
+          },
+          "cold_ridge": {
+            "type": "ridge",
+            "validation": {
+              "n": 726,
+              "n_persons": 22,
+              "per_person_mae": 0.7472244822310216,
+              "per_person_mae_std": 0.36279829816749615,
+              "per_day_mae": 0.8130381694983488,
+              "rmse": 0.9979639096667472,
+              "hit_pm1": 0.6308539944903582,
+              "low_score_recall": 0.0,
+              "low_score_precision": null,
+              "low_score_support": 194,
+              "spearman": 0.08265637270980959,
+              "mean_pred": 2.6685732962053286,
+              "mean_actual": 3.0234159779614327
+            },
+            "config": {
+              "alpha": 1.0
+            },
+            "value": null
+          }
+        }
+      }
+    }
+  },
+  "artifact_interface": {
+    "version": "state_model_v2",
+    "backward_compatible": "predict_from_features still accepts v1 artifacts (type 'ridge'/'gbdt' without blend/cold_start).",
+    "model_spec_types": [
+      "ridge",
+      "gbdt",
+      "personal_baseline",
+      "global_median"
+    ],
+    "note": "personal_baseline is supported for backward compatibility and diagnostics but is not selected for warm predictions in this build.",
+    "new_optional_keys": {
+      "baseline": "{kind: personal_median|shrunk_personal_median|global_median, feature, fallback, alpha?, value?} for type=personal_baseline",
+      "blend": "{kind, feature, fallback, weight} where prediction = weight * base_model + (1-weight) * baseline",
+      "cold_start": "per-target spec used when a row has no usable personal history; may be global_median or a context-only model with its own feature_names"
+    },
+    "routing": "predict_from_features and predict_batch use the cold_start spec when data_completeness<=0 or all of q2/q3/q4_prev1, sleep_minutes_asleep, steps_prev_day_total, resting_hr_prev are missing; otherwise the main spec.",
+    "predict_state_output": "unchanged fields: predictions/top_factors/top_factor_labels/missing_features/data_completeness/warnings; per-target score/interval/confidence/top_factors/top_factor_labels/interval_width.",
+    "inference_module": "src/ml/inference.py; predict_batch(artifact, df) added for consistent offline evaluation."
+  },
+  "intervals": "80% prediction interval from validation residual 10th/90th percentiles of the selected main model; cold-start rows use the history-masked validation residual quantiles of the cold-start fallback. Clipped to [1,5].",
+  "confidence": "high/medium/low from interval width, data completeness, and validation sanity; cold-start rows have data_completeness=0 so confidence is low.",
+  "limitations": [
+    "Labels are self-reported 1-5 survey responses; not clinical measurements.",
+    "Features are observational associations, not causal effects.",
+    "AWARE screen/call/activity-recognition features are not included in this build.",
+    "Participants are UVA students (2021-2023); external validity to other populations is limited.",
+    "Fitbit Steps coverage is incomplete for some participants; missingness is preserved as NaN.",
+    "No online retraining: user feedback is stored separately and never overwrites model predictions.",
+    "Sleep quality is served by a GBDT ensemble blended with 15% personal 14-day median (model weight 0.85), not by a pure personal baseline. On validation the pure 14-day median was stronger (0.434 vs 0.488 ppMAE) and the GBDT alone scored 0.502; the project requires the self-built classical model to be called by the agent tool, so the validation-best ML-based hybrid is used and the gap to the pure baseline is reported honestly.",
+    "Cold start is served by the training global median (sleep 4.0, physical 3.0, cognitive 3.0): context-only weather/calendar/event models did not beat the global median on history-masked validation, so cold-start test ppMAE equals the global-median baseline.",
+    "Physical energy uses a GBDT ensemble (Huber loss) blended with 15% personal 14-day median; cognitive energy uses pure GBDT with mild recency weighting. Validation and test differ in period and participants (22 validation vs 14 test persons); test metrics have sampling uncertainty.",
+    "Known-user test has only 14 participants; new-user test has 31 participants. Differences of a few hundredths of ppMAE should be interpreted cautiously.",
+    "Known-user test sleep ppMAE is 0.560 vs the personal 7-day baseline 0.522; the sleep target was not met. A diagnostic pure 14-day median run scored 0.5525, also worse than 0.522.",
+    "The web UI / README / docs still contain v1 narrative (e.g., 'sleep weaker than baseline', 'cold start weaker than global median'); update them separately."
+  ],
+  "reproducibility": {
+    "seed": 42,
+    "python": "3.15.2 (miniconda sklearn-env)",
+    "commands": [
+      "python scripts/download_data.py --include-steps",
+      "python scripts/build_dataset.py --force-steps",
+      "python scripts/train.py"
+    ]
+  }
+}

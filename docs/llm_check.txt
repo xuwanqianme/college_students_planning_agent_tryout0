@@ -1,0 +1,10 @@
+﻿Host LLM API check (keys are masked; no secret is printed)
+==============================================================================
+key name               source           key        valid   base_url / model
+------------------------------------------------------------------------------
+DEEPSEEK_API_KEY       windows-env      ***491"    False   https://api.deepseek.com/v1 / deepseek-chat
+  detail: HTTP 401: {"error":{"message":"Authentication Fails, Your api key: ****491\" is invalid (request_id: 146b6503-730d-4b75-8727-30de9
+TONGJI_AI_API_KEY      dsh-credentials  ***ea18    True    https://agi.tongji.edu.cn/v1 / DeepSeek-V4.1-Flash
+------------------------------------------------------------------------------
+DEEPSEEK_API_KEY: present in windows-env (***491"), valid=False (HTTP 401: {"error":{"message":"Authentication Fails, Your api key: ****491\" is invalid (request_id: 146b6503-730d-4b75-8727-30de9)
+Auto mode would use: TONGJI_AI_API_KEY -> https://agi.tongji.edu.cn/v1 / DeepSeek-V4.1-Flash

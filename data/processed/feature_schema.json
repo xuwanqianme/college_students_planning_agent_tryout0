@@ -1,0 +1,580 @@
+{
+  "targets": [
+    "sleep_quality",
+    "physical_energy",
+    "cognitive_energy"
+  ],
+  "prediction_time": "09:00 local time on target day D",
+  "features": [
+    {
+      "name": "day_of_week",
+      "group": "time",
+      "description": "0=Monday ... 6=Sunday"
+    },
+    {
+      "name": "is_weekend",
+      "group": "time",
+      "description": "1 if Saturday/Sunday"
+    },
+    {
+      "name": "month",
+      "group": "time",
+      "description": "calendar month"
+    },
+    {
+      "name": "semester_week",
+      "group": "time",
+      "description": "weeks since 2021-09-01 (academic calendar proxy)"
+    },
+    {
+      "name": "days_since_start",
+      "group": "time",
+      "description": "days since 2021-09-01"
+    },
+    {
+      "name": "days_since_last_survey",
+      "group": "time",
+      "description": "days since the latest survey before D"
+    },
+    {
+      "name": "n_valid_days_7",
+      "group": "time",
+      "description": "number of survey days in the previous 7 days"
+    },
+    {
+      "name": "n_valid_days_14",
+      "group": "time",
+      "description": "number of survey days in the previous 14 days"
+    },
+    {
+      "name": "data_completeness",
+      "group": "time",
+      "description": "fraction of available feature groups (6 groups)"
+    },
+    {
+      "name": "q2_prev1",
+      "group": "survey_history",
+      "description": "sleep quality on the latest survey before D"
+    },
+    {
+      "name": "q3_prev1",
+      "group": "survey_history",
+      "description": "cognitive energy on the latest survey before D"
+    },
+    {
+      "name": "q4_prev1",
+      "group": "survey_history",
+      "description": "physical energy on the latest survey before D"
+    },
+    {
+      "name": "q5_prev1",
+      "group": "survey_history",
+      "description": "emotional energy on the latest survey before D"
+    },
+    {
+      "name": "q2_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean sleep quality before D"
+    },
+    {
+      "name": "q3_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean cognitive energy before D"
+    },
+    {
+      "name": "q4_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean physical energy before D"
+    },
+    {
+      "name": "q5_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean emotional energy before D"
+    },
+    {
+      "name": "q2_roll7_median",
+      "group": "survey_history",
+      "description": "7-day median sleep quality before D"
+    },
+    {
+      "name": "q3_roll7_median",
+      "group": "survey_history",
+      "description": "7-day median cognitive energy before D"
+    },
+    {
+      "name": "q4_roll7_median",
+      "group": "survey_history",
+      "description": "7-day median physical energy before D"
+    },
+    {
+      "name": "q5_roll7_median",
+      "group": "survey_history",
+      "description": "7-day median emotional energy before D"
+    },
+    {
+      "name": "q2_roll7_std",
+      "group": "survey_history",
+      "description": "7-day std of sleep quality before D"
+    },
+    {
+      "name": "q3_roll7_std",
+      "group": "survey_history",
+      "description": "7-day std of cognitive energy before D"
+    },
+    {
+      "name": "q4_roll7_std",
+      "group": "survey_history",
+      "description": "7-day std of physical energy before D"
+    },
+    {
+      "name": "q5_roll7_std",
+      "group": "survey_history",
+      "description": "7-day std of emotional energy before D"
+    },
+    {
+      "name": "q2_roll14_median",
+      "group": "survey_history",
+      "description": "14-day median sleep quality before D"
+    },
+    {
+      "name": "q3_roll14_median",
+      "group": "survey_history",
+      "description": "14-day median cognitive energy before D"
+    },
+    {
+      "name": "q4_roll14_median",
+      "group": "survey_history",
+      "description": "14-day median physical energy before D"
+    },
+    {
+      "name": "q5_roll14_median",
+      "group": "survey_history",
+      "description": "14-day median emotional energy before D"
+    },
+    {
+      "name": "q2_dev_prev1_roll7",
+      "group": "survey_history",
+      "description": "q2_prev1 minus 7-day median (personal deviation)"
+    },
+    {
+      "name": "q3_dev_prev1_roll7",
+      "group": "survey_history",
+      "description": "q3_prev1 minus 7-day median (personal deviation)"
+    },
+    {
+      "name": "q4_dev_prev1_roll7",
+      "group": "survey_history",
+      "description": "q4_prev1 minus 7-day median (personal deviation)"
+    },
+    {
+      "name": "q6_professional_prev1",
+      "group": "survey_history",
+      "description": "professional activity level on latest prior survey"
+    },
+    {
+      "name": "q6_social_prev1",
+      "group": "survey_history",
+      "description": "social activity level on latest prior survey"
+    },
+    {
+      "name": "q6_physical_prev1",
+      "group": "survey_history",
+      "description": "physical activity level on latest prior survey"
+    },
+    {
+      "name": "q6_leisure_prev1",
+      "group": "survey_history",
+      "description": "other leisure level on latest prior survey"
+    },
+    {
+      "name": "q7_mental_demand_prev1",
+      "group": "survey_history",
+      "description": "mental demand on latest prior survey"
+    },
+    {
+      "name": "q8_physical_demand_prev1",
+      "group": "survey_history",
+      "description": "physical demand on latest prior survey"
+    },
+    {
+      "name": "q9_pace_prev1",
+      "group": "survey_history",
+      "description": "pace/rush on latest prior survey"
+    },
+    {
+      "name": "q6_professional_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean professional activity"
+    },
+    {
+      "name": "q6_social_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean social activity"
+    },
+    {
+      "name": "q6_physical_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean physical activity"
+    },
+    {
+      "name": "q6_leisure_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean other leisure"
+    },
+    {
+      "name": "q7_mental_demand_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean mental demand"
+    },
+    {
+      "name": "q8_physical_demand_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean physical demand"
+    },
+    {
+      "name": "q9_pace_roll7_mean",
+      "group": "survey_history",
+      "description": "7-day mean pace/rush"
+    },
+    {
+      "name": "sleep_minutes_asleep",
+      "group": "sleep",
+      "description": "main sleep minutes asleep ending on D before 09:00"
+    },
+    {
+      "name": "sleep_efficiency",
+      "group": "sleep",
+      "description": "main sleep efficiency (%)"
+    },
+    {
+      "name": "sleep_minutes_in_bed",
+      "group": "sleep",
+      "description": "main sleep minutes in bed"
+    },
+    {
+      "name": "sleep_minutes_awake",
+      "group": "sleep",
+      "description": "main sleep minutes awake"
+    },
+    {
+      "name": "sleep_minutes_to_fall_asleep",
+      "group": "sleep",
+      "description": "main sleep minutes to fall asleep"
+    },
+    {
+      "name": "sleep_start_clock",
+      "group": "sleep",
+      "description": "sleep start clock minute of day"
+    },
+    {
+      "name": "sleep_end_clock",
+      "group": "sleep",
+      "description": "sleep end clock minute of day"
+    },
+    {
+      "name": "sleep_midpoint",
+      "group": "sleep",
+      "description": "sleep midpoint clock minute of day"
+    },
+    {
+      "name": "sleep_minutes_dev_personal",
+      "group": "sleep",
+      "description": "minutes asleep minus personal 7-night mean"
+    },
+    {
+      "name": "sleep_efficiency_dev_personal",
+      "group": "sleep",
+      "description": "efficiency minus personal 7-night mean"
+    },
+    {
+      "name": "sleep_minutes_roll7_mean",
+      "group": "sleep",
+      "description": "personal 7-night mean minutes asleep"
+    },
+    {
+      "name": "sleep_minutes_roll7_std",
+      "group": "sleep",
+      "description": "personal 7-night std of minutes asleep"
+    },
+    {
+      "name": "sleep_efficiency_roll7_mean",
+      "group": "sleep",
+      "description": "personal 7-night mean efficiency"
+    },
+    {
+      "name": "sleep_available",
+      "group": "sleep",
+      "description": "1 if main sleep ended by 09:00 on D"
+    },
+    {
+      "name": "resting_hr_prev",
+      "group": "heart_rate",
+      "description": "resting heart rate on D-1"
+    },
+    {
+      "name": "resting_hr_roll7_mean",
+      "group": "heart_rate",
+      "description": "7-day mean resting heart rate before D"
+    },
+    {
+      "name": "resting_hr_deviation_personal",
+      "group": "heart_rate",
+      "description": "resting_hr_prev minus 7-day mean"
+    },
+    {
+      "name": "hr_available",
+      "group": "heart_rate",
+      "description": "1 if resting heart rate available"
+    },
+    {
+      "name": "steps_prev_day_total",
+      "group": "steps",
+      "description": "steps total on D-1"
+    },
+    {
+      "name": "steps_today_until_T",
+      "group": "steps",
+      "description": "steps on D before 09:00"
+    },
+    {
+      "name": "steps_roll7_mean",
+      "group": "steps",
+      "description": "7-day mean daily steps before D"
+    },
+    {
+      "name": "steps_roll7_std",
+      "group": "steps",
+      "description": "7-day std of daily steps before D"
+    },
+    {
+      "name": "steps_deviation_personal",
+      "group": "steps",
+      "description": "steps_prev_day_total minus 7-day mean"
+    },
+    {
+      "name": "steps_available",
+      "group": "steps",
+      "description": "1 if steps features available"
+    },
+    {
+      "name": "weather_temp_mean_prev",
+      "group": "weather",
+      "description": "D-1 daily mean temperature (C)"
+    },
+    {
+      "name": "weather_temp_max_prev",
+      "group": "weather",
+      "description": "D-1 daily max temperature (C)"
+    },
+    {
+      "name": "weather_temp_min_prev",
+      "group": "weather",
+      "description": "D-1 daily min temperature (C)"
+    },
+    {
+      "name": "weather_apparent_mean_prev",
+      "group": "weather",
+      "description": "D-1 daily mean apparent temperature (C)"
+    },
+    {
+      "name": "weather_precip_mm_prev",
+      "group": "weather",
+      "description": "D-1 precipitation (mm)"
+    },
+    {
+      "name": "weather_wind_kmh_prev",
+      "group": "weather",
+      "description": "D-1 max wind speed (km/h)"
+    },
+    {
+      "name": "weather_humidity_prev",
+      "group": "weather",
+      "description": "D-1 mean relative humidity (%)"
+    },
+    {
+      "name": "weather_cloud_prev",
+      "group": "weather",
+      "description": "D-1 mean cloud cover (%)"
+    },
+    {
+      "name": "weather_code_prev",
+      "group": "weather",
+      "description": "D-1 WMO weather code"
+    },
+    {
+      "name": "weather_temp_09",
+      "group": "weather",
+      "description": "D 09:00 hourly temperature (C)"
+    },
+    {
+      "name": "weather_apparent_09",
+      "group": "weather",
+      "description": "D 09:00 hourly apparent temperature (C)"
+    },
+    {
+      "name": "weather_precip_09",
+      "group": "weather",
+      "description": "D 09:00 hourly precipitation (mm)"
+    },
+    {
+      "name": "weather_wind_09",
+      "group": "weather",
+      "description": "D 09:00 hourly wind speed (km/h)"
+    },
+    {
+      "name": "weather_humidity_09",
+      "group": "weather",
+      "description": "D 09:00 hourly relative humidity (%)"
+    },
+    {
+      "name": "weather_cloud_09",
+      "group": "weather",
+      "description": "D 09:00 hourly cloud cover (%)"
+    },
+    {
+      "name": "weather_code_09",
+      "group": "weather",
+      "description": "D 09:00 WMO weather code"
+    },
+    {
+      "name": "weather_available",
+      "group": "weather",
+      "description": "1 if both D-1 daily and D 09:00 weather are available"
+    },
+    {
+      "name": "is_exam",
+      "group": "events",
+      "description": "D is a final-exam day"
+    },
+    {
+      "name": "is_break",
+      "group": "events",
+      "description": "D is a fall/thanksgiving/spring break day"
+    },
+    {
+      "name": "is_campus_event",
+      "group": "events",
+      "description": "D has a known campus calendar event"
+    },
+    {
+      "name": "campus_event_count",
+      "group": "events",
+      "description": "number of known campus events on D"
+    },
+    {
+      "name": "covid_cases_prev_day",
+      "group": "covid",
+      "description": "new confirmed cases on D-1 (campus county series)"
+    },
+    {
+      "name": "covid_cases_7d_avg",
+      "group": "covid",
+      "description": "7-day average cases up to D-1"
+    }
+  ],
+  "history_features": [
+    "q2_prev1",
+    "q3_prev1",
+    "q4_prev1",
+    "q5_prev1",
+    "q2_roll7_mean",
+    "q3_roll7_mean",
+    "q4_roll7_mean",
+    "q5_roll7_mean",
+    "q2_roll7_median",
+    "q3_roll7_median",
+    "q4_roll7_median",
+    "q5_roll7_median",
+    "q2_roll7_std",
+    "q3_roll7_std",
+    "q4_roll7_std",
+    "q5_roll7_std",
+    "q2_roll14_median",
+    "q3_roll14_median",
+    "q4_roll14_median",
+    "q5_roll14_median",
+    "q2_dev_prev1_roll7",
+    "q3_dev_prev1_roll7",
+    "q4_dev_prev1_roll7",
+    "q6_professional_prev1",
+    "q6_social_prev1",
+    "q6_physical_prev1",
+    "q6_leisure_prev1",
+    "q7_mental_demand_prev1",
+    "q8_physical_demand_prev1",
+    "q9_pace_prev1",
+    "q6_professional_roll7_mean",
+    "q6_social_roll7_mean",
+    "q6_physical_roll7_mean",
+    "q6_leisure_roll7_mean",
+    "q7_mental_demand_roll7_mean",
+    "q8_physical_demand_roll7_mean",
+    "q9_pace_roll7_mean",
+    "sleep_minutes_asleep",
+    "sleep_efficiency",
+    "sleep_minutes_in_bed",
+    "sleep_minutes_awake",
+    "sleep_minutes_to_fall_asleep",
+    "sleep_start_clock",
+    "sleep_end_clock",
+    "sleep_midpoint",
+    "sleep_minutes_dev_personal",
+    "sleep_efficiency_dev_personal",
+    "sleep_minutes_roll7_mean",
+    "sleep_minutes_roll7_std",
+    "sleep_efficiency_roll7_mean",
+    "sleep_available",
+    "resting_hr_prev",
+    "resting_hr_roll7_mean",
+    "resting_hr_deviation_personal",
+    "hr_available",
+    "steps_prev_day_total",
+    "steps_today_until_T",
+    "steps_roll7_mean",
+    "steps_roll7_std",
+    "steps_deviation_personal",
+    "steps_available",
+    "days_since_last_survey",
+    "n_valid_days_7",
+    "n_valid_days_14",
+    "data_completeness"
+  ],
+  "cold_start_keep": [
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "semester_week",
+    "days_since_start",
+    "weather_temp_mean_prev",
+    "weather_temp_max_prev",
+    "weather_temp_min_prev",
+    "weather_apparent_mean_prev",
+    "weather_precip_mm_prev",
+    "weather_wind_kmh_prev",
+    "weather_humidity_prev",
+    "weather_cloud_prev",
+    "weather_code_prev",
+    "weather_temp_09",
+    "weather_apparent_09",
+    "weather_precip_09",
+    "weather_wind_09",
+    "weather_humidity_09",
+    "weather_cloud_09",
+    "weather_code_09",
+    "weather_available",
+    "is_exam",
+    "is_break",
+    "is_campus_event",
+    "campus_event_count",
+    "covid_cases_prev_day",
+    "covid_cases_7d_avg"
+  ],
+  "leakage_rules": [
+    "D survey labels are never features; survey features use only dates < D.",
+    "Only main sleep ending on D at or before 09:00 is used as the current-night feature.",
+    "Steps on D are counted only before 09:00; D-1 totals are used for previous day.",
+    "D full-day weather is not used; D-1 daily + D 09:00 hourly only.",
+    "Events on D are allowed because campus calendars are known in advance.",
+    "COVID indicators use D-1 and 7-day average up to D-1."
+  ]
+}

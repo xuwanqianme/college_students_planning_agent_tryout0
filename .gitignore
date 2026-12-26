@@ -1,0 +1,20 @@
+# Local-only / regenerable artifacts
+.env
+.env.local
+data/raw/
+data/tmp/
+data/weather_cache/
+data/agent.db
+models/.bundle_info.json
+VERSION.json
+logs/*.log
+co/
+.test_tmp/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# Editor / OS junk
+.idea/
+.vscode/
+Thumbs.db

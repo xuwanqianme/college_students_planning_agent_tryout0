@@ -1,0 +1,434 @@
+{
+  "protocol": "单 seed（42）。验证集 = 官方 validation（726 行 / 22 人）；14 人子集 = validation 中属于 14 位 known-user-test 参与者的行；时间外推 = 训练集最后 15% 日期（600 行 / 22 人），用更早的训练日期拟合、在 holdout 上早停，因此只是时间外推 sanity check，略偏乐观。最终模型使用 3 seed 平均，验证数字略有不同（physical 0.5826，cognitive 0.6173）。",
+  "targets": {
+    "physical_energy": [
+      {
+        "name": "p_base",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.06,
+          "n_estimators": 250,
+          "min_samples_leaf": 25,
+          "min_samples_split": 50,
+          "l2": 1.0,
+          "subsample": 0.9,
+          "max_features": 0.65,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.586,
+        "val14_ppMAE": 0.6403,
+        "internal_holdout_ppMAE": 0.6468,
+        "selected_in_final": false,
+        "notes": "previous v1-style config; squared loss"
+      },
+      {
+        "name": "p_huber1.5",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.06,
+          "n_estimators": 250,
+          "min_samples_leaf": 25,
+          "min_samples_split": 50,
+          "l2": 1.0,
+          "subsample": 0.9,
+          "max_features": 0.65,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 1.5
+        },
+        "validation_ppMAE": 0.5844,
+        "val14_ppMAE": 0.64,
+        "internal_holdout_ppMAE": 0.6385,
+        "selected_in_final": true,
+        "notes": "selected; best validation+holdout balance"
+      },
+      {
+        "name": "p_huber2",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.06,
+          "n_estimators": 250,
+          "min_samples_leaf": 25,
+          "min_samples_split": 50,
+          "l2": 1.0,
+          "subsample": 0.9,
+          "max_features": 0.65,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 2.0
+        },
+        "validation_ppMAE": 0.5878,
+        "val14_ppMAE": 0.6411,
+        "internal_holdout_ppMAE": 0.6451,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "p_d3_l30",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.06,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 5.0,
+          "subsample": 0.85,
+          "max_features": 0.65,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.5921,
+        "val14_ppMAE": 0.6415,
+        "internal_holdout_ppMAE": 0.6483,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "p_d4_l35",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.05,
+          "n_estimators": 350,
+          "min_samples_leaf": 35,
+          "min_samples_split": 70,
+          "l2": 5.0,
+          "subsample": 0.85,
+          "max_features": 0.6,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.59,
+        "val14_ppMAE": 0.6419,
+        "internal_holdout_ppMAE": 0.6447,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "p_huber1.5_rec1",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.06,
+          "n_estimators": 250,
+          "min_samples_leaf": 25,
+          "min_samples_split": 50,
+          "l2": 1.0,
+          "subsample": 0.9,
+          "max_features": 0.65,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 1.5,
+          "weight_decay": 1.0
+        },
+        "validation_ppMAE": 0.5839,
+        "val14_ppMAE": 0.6404,
+        "internal_holdout_ppMAE": 0.6453,
+        "selected_in_final": false,
+        "notes": "recency decay 1.0/year"
+      },
+      {
+        "name": "p_d4_l30_h15",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 5.0,
+          "subsample": 0.9,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 1.5
+        },
+        "validation_ppMAE": 0.5855,
+        "val14_ppMAE": 0.6412,
+        "internal_holdout_ppMAE": 0.6434,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "p_d5",
+        "config": {
+          "max_depth": 5,
+          "learning_rate": 0.04,
+          "n_estimators": 300,
+          "min_samples_leaf": 40,
+          "min_samples_split": 80,
+          "l2": 5.0,
+          "subsample": 0.85,
+          "max_features": 0.6,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.5895,
+        "val14_ppMAE": 0.6387,
+        "internal_holdout_ppMAE": 0.646,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "p_base_rec2",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.06,
+          "n_estimators": 250,
+          "min_samples_leaf": 25,
+          "min_samples_split": 50,
+          "l2": 1.0,
+          "subsample": 0.9,
+          "max_features": 0.65,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "weight_decay": 2.0
+        },
+        "validation_ppMAE": 0.5852,
+        "val14_ppMAE": 0.6399,
+        "internal_holdout_ppMAE": 0.6485,
+        "selected_in_final": false,
+        "notes": "recency decay 2.0/year"
+      },
+      {
+        "name": "p_d3_h15",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 40,
+          "min_samples_split": 80,
+          "l2": 5.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 1.5
+        },
+        "validation_ppMAE": 0.5851,
+        "val14_ppMAE": 0.6401,
+        "internal_holdout_ppMAE": 0.6484,
+        "selected_in_final": false,
+        "notes": ""
+      }
+    ],
+    "cognitive_energy": [
+      {
+        "name": "c_base",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.6177,
+        "val14_ppMAE": 0.6668,
+        "internal_holdout_ppMAE": 0.6483,
+        "selected_in_final": false,
+        "notes": "previous v1-style config; squared loss"
+      },
+      {
+        "name": "c_huber2",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 2.0
+        },
+        "validation_ppMAE": 0.6139,
+        "val14_ppMAE": 0.6668,
+        "internal_holdout_ppMAE": 0.6475,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "c_huber2.5",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 2.5
+        },
+        "validation_ppMAE": 0.616,
+        "val14_ppMAE": 0.6659,
+        "internal_holdout_ppMAE": 0.6465,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "c_d3_l40",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 40,
+          "min_samples_split": 80,
+          "l2": 5.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.617,
+        "val14_ppMAE": 0.6664,
+        "internal_holdout_ppMAE": 0.6488,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "c_d3_lr04_h2",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.04,
+          "n_estimators": 400,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 2.0
+        },
+        "validation_ppMAE": 0.6267,
+        "val14_ppMAE": 0.6692,
+        "internal_holdout_ppMAE": 0.6501,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "c_d2",
+        "config": {
+          "max_depth": 2,
+          "learning_rate": 0.05,
+          "n_estimators": 400,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.6159,
+        "val14_ppMAE": 0.6679,
+        "internal_holdout_ppMAE": 0.6462,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "c_d4",
+        "config": {
+          "max_depth": 4,
+          "learning_rate": 0.04,
+          "n_estimators": 350,
+          "min_samples_leaf": 40,
+          "min_samples_split": 80,
+          "l2": 5.0,
+          "subsample": 0.85,
+          "max_features": 0.65,
+          "n_iter_no_change": 20,
+          "tol": 0.0001
+        },
+        "validation_ppMAE": 0.6163,
+        "val14_ppMAE": 0.6674,
+        "internal_holdout_ppMAE": 0.6439,
+        "selected_in_final": false,
+        "notes": "best internal holdout, but worse validation than recency config"
+      },
+      {
+        "name": "c_base_rec2",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "weight_decay": 2.0
+        },
+        "validation_ppMAE": 0.6138,
+        "val14_ppMAE": 0.6652,
+        "internal_holdout_ppMAE": 0.6456,
+        "selected_in_final": true,
+        "notes": "selected; best validation, good holdout"
+      },
+      {
+        "name": "c_h2_rec2",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 2.0,
+          "weight_decay": 2.0
+        },
+        "validation_ppMAE": 0.6163,
+        "val14_ppMAE": 0.6649,
+        "internal_holdout_ppMAE": 0.6495,
+        "selected_in_final": false,
+        "notes": ""
+      },
+      {
+        "name": "c_h2_rec1",
+        "config": {
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "n_estimators": 300,
+          "min_samples_leaf": 30,
+          "min_samples_split": 60,
+          "l2": 2.0,
+          "subsample": 0.85,
+          "max_features": 0.7,
+          "n_iter_no_change": 20,
+          "tol": 0.0001,
+          "loss": "huber",
+          "huber_delta": 2.0,
+          "weight_decay": 1.0
+        },
+        "validation_ppMAE": 0.6143,
+        "val14_ppMAE": 0.6664,
+        "internal_holdout_ppMAE": 0.6503,
+        "selected_in_final": false,
+        "notes": ""
+      }
+    ]
+  }
+}

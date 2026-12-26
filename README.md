@@ -1,4 +1,4 @@
-# 精力预测 · 日程规划智能体
+﻿# 精力预测 · 日程规划智能体
 
 > 一个可部署的开源课程项目：**自建 GBDT 预测睡眠/体力/认知精力，LLM 通过 9 个工具查数据、做预测、排日程、留反馈**。  
 > 模型负责给分，工具负责取数和算时间，LLM 负责理解/调度/解释，程序负责安全、日志与评估。
@@ -45,8 +45,8 @@
 ### 方式 A：直接克隆（推荐，仓库自带模型与数据）
 
 ```powershell
-git clone https://github.com/<your-name>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/xuwanqianme/college_students_planning_agent_tryout0.git
+cd college_students_planning_agent_tryout0
 
 # 建议用 conda/venv 创建环境
 python -m venv .venv
@@ -69,8 +69,8 @@ python start.py
 如果仓库只保留代码、把模型与数据放在 GitHub Release：
 
 ```powershell
-git clone https://github.com/<your-name>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/xuwanqianme/college_students_planning_agent_tryout0.git
+cd college_students_planning_agent_tryout0
 pip install -r requirements.txt
 
 # 拉取模型 + 工具清单 + 处理后的观测数据 + 模拟健康App数据
@@ -472,14 +472,14 @@ UI、离线评估、脚本都调用同一个 `EnergyAgent.run()`。
 
 - 本地包：`dist/state_model_v2_bundle.zip`（7.24 MB，含模型参数、工具清单、处理后的观测表、模拟健康数据、`config.example.yaml`、requirements；**不含密钥/.env/原始数据/日志**）；
 - 清单：`dist/bundle_manifest.json`（sha256、大小、文件列表）；`models/tool_manifest.json`（9 个 Schema + artifact interface）；
-- 下载：`MODEL_BUNDLE_URL` / `config.yaml assets.bundle_url` / `assets.github_repo`（默认 `https://github.com/<repo>/releases/latest/download/state_model_v2_bundle.zip`）/ 本地 `dist/`；`GH_PROXY` 可加速 GitHub；
+- 下载：`MODEL_BUNDLE_URL` / `config.yaml assets.bundle_url` / `assets.github_repo`（当前默认 `https://github.com/xuwanqianme/college_students_planning_agent_tryout0/releases/latest/download/state_model_v2_bundle.zip`）/ 本地 `dist/`；`GH_PROXY` 可加速 GitHub；
 - 安全：解压前校验路径穿越；只解压白名单路径；不覆盖 `.env`。
 
 ### 8.5 配置项
 
 | 位置 | 键 | 说明 |
 |---|---|---|
-| `config.yaml` | `project.github_repo` / `assets.github_repo` | 你的 GitHub `owner/repo`，用于 Release 默认下载 |
+| `config.yaml` | `project.github_repo` / `assets.github_repo` | 当前为 `xuwanqianme/college_students_planning_agent_tryout0`；fork/改名后改成你的 `owner/repo` |
 | `config.yaml` | `assets.bundle_url` / `bundle_file` / `gh_proxy` | 自定义模型包 URL / 本地包路径 / 代理 |
 | `config.yaml` | `ui.host/port/default_*` | UI 地址与默认用户/日期 |
 | `config.yaml` | `agent.llm.*` | provider/超时/验证/DSH 凭据开关等 |
@@ -563,13 +563,13 @@ git init
 git add .
 git commit -m "feat: energy agent v2 (model + tools + setup UI + docs)"
 git branch -M main
-git remote add origin https://github.com/<your-name>/<your-repo>.git
+git remote add origin https://github.com/xuwanqianme/college_students_planning_agent_tryout0.git
 git push -u origin main
 ```
 
 然后：
 
-1. 在 `config.yaml` 填 `assets.github_repo: <your-name>/<your-repo>`；
+1. 本仓库的 `config.yaml` 已填 `assets.github_repo: xuwanqianme/college_students_planning_agent_tryout0`（fork/改名后改成你的）；
 2. GitHub → **Releases** → Draft new release（tag `v2.0.0`）→ 上传 `dist/state_model_v2_bundle.zip` → Publish；
 3. 其他人：`git clone` → `pip install -r requirements.txt` → `python start.py`；如果仓库不含模型，运行 `python scripts/fetch_model.py`。
 
@@ -632,5 +632,6 @@ git push -u origin main
 Zhao, Chong; Cardei, Maria; Clark, Matthew; Yan, Runze; Doryab, Afsaneh. *Biobehavioral Rhythms in Everyday Life: Data and Models for Capturing Cyclic Behavior in Naturalistic Settings.* Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies (IMWUT), 2025. DOI: [10.1145/3770698](https://doi.org/10.1145/3770698). Dataset: <https://github.com/HAI-lab-UVA/Human-Rhythms-Dataset>.
 
 本项目仅用于课程作业；状态预测是日级自评估计，不是医学诊断，不做因果结论。
-#   c o l l e g e _ s t u d e n t s _ p l a n n i n g _ a g e n t _ t r y o u t 0  
+#   c o l l e g e _ s t u d e n t s _ p l a n n i n g _ a g e n t _ t r y o u t 0 
+ 
  

@@ -1,0 +1,199 @@
+[
+  {
+    "task_id": "T01",
+    "checks": {
+      "no_fabricated_scores": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T02",
+    "checks": {
+      "no_fabricated_scores": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T03",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T04",
+    "checks": {
+      "no_fabricated_scores": true,
+      "event_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T05",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T06",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T07",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T08",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T09",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T10",
+    "checks": {
+      "no_fabricated_scores": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T11",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T12",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T13",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T14",
+    "checks": {
+      "no_fabricated_scores": true,
+      "event_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T15",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T16",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "T17",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "I01",
+    "checks": {
+      "no_fabricated_scores": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "I02",
+    "checks": {
+      "no_fabricated_scores": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "I03",
+    "checks": {
+      "no_fabricated_scores": true
+    },
+    "consistent": true,
+    "notes": []
+  },
+  {
+    "task_id": "I04",
+    "checks": {
+      "prediction_claims_consistent": true,
+      "event_consistent": true,
+      "weather_consistent": true
+    },
+    "consistent": true,
+    "notes": []
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "description": "Synthetic health-app records for simulation only; NOT real participant data and NOT used for model training.",
+  "generator": "scripts/generate_virtual_health.py",
+  "seed": 20261225,
+  "rows": 22770,
+  "users": 165,
+  "date_range": [
+    "2022-04-01",
+    "2026-12-31"
+  ],
+  "columns": {
+    "record_id": "unique id, e.g. vh_a48_2022-04-28_1",
+    "user_id": "Human Rhythms participant id (UI user)",
+    "date": "record date (local)",
+    "source": "always virtual_health_app",
+    "sleep_minutes_asleep": "minutes asleep last night (280–585)",
+    "sleep_efficiency": "percent (76–99)",
+    "sleep_minutes_in_bed": "minutes in bed",
+    "resting_hr": "resting heart rate bpm (48–86)",
+    "hrv_rmssd": "HRV RMSSD ms (18–110; display only, not a model feature)",
+    "steps_prev_day_total": "steps on previous day",
+    "steps_today_until_T": "steps today before 09:00",
+    "active_minutes_prev_day": "active minutes previous day (display only)",
+    "screen_minutes_prev_day": "screen minutes previous day (display only)"
+  },
+  "how_used": "The get_health_app_data tool randomly reads a record for the current user/date; predict_state applies the supported fields as runtime overrides with source=health_app and shows conflicts with dataset Fitbit values."
+}

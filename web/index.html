@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>精力预测 · 日程规划智能体</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">精</div>
+      <div>
+        <h1>精力预测 · 日程规划智能体</h1>
+        <p>Human Rhythms 日级状态预测 · 自建 GBDT · 9 工具 Agent · 可配置 API · 可追溯日志</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill" id="modePill" title="当前 LLM 运行模式">加载中…</span>
+      <span class="pill ghost" id="modelPill">model …</span>
+      <button class="btn ghost-light" id="setupBtn" title="配置 API、拉取模型、检查部署状态">⚙ 设置 / API</button>
+      <button class="btn ghost-light" id="resetBtn" title="开始新会话并重置表单">新会话</button>
+    </div>
+  </header>
+
+  <div id="setupBanner" class="setup-banner hidden">
+    <span id="setupBannerText">当前使用 MockLLM 或模型未就绪，点击右侧完成配置。</span>
+    <button class="btn tiny primary" id="setupBannerBtn" type="button">去配置</button>
+  </div>
+
+  <main class="layout">
+    <!-- ============ 左栏：会话 + 表单 ============ -->
+    <section class="left-col">
+      <div class="card form-card">
+        <div class="card-head">
+          <div>
+            <h2>会话与结构化补充</h2>
+            <p class="muted">自然语言为主；这里可补充精确日期、任务与固定安排。演示当前日可理解为“数据集回放中的今天”。</p>
+          </div>
+          <button class="btn tiny" id="toggleFormBtn">收起</button>
+        </div>
+        <div class="form-body" id="formBody">
+          <div class="form-grid two">
+            <label>授权用户
+              <select id="userSelect"></select>
+            </label>
+            <label>城市
+              <input id="cityInput" type="text" value="Charlottesville" />
+            </label>
+            <label>演示当前日
+              <input id="currentDateInput" type="date" />
+            </label>
+            <label>目标日（预测时点 09:00）
+              <input id="targetDateInput" type="date" />
+            </label>
+            <label>起床时间
+              <input id="wakeInput" type="time" value="07:30" />
+            </label>
+            <label>就寝时间
+              <input id="bedInput" type="time" value="23:30" />
+            </label>
+            <label>可用时段开始
+              <input id="availStartInput" type="time" value="08:00" />
+            </label>
+            <label>可用时段结束
+              <input id="availEndInput" type="time" value="22:00" />
+            </label>
+            <label>昨晚睡眠（小时，可选）
+              <input id="sleepHoursInput" type="number" min="0" max="15" step="0.25" placeholder="如 7" />
+            </label>
+            <label>当前主观状态（可选）
+              <select id="energySelect">
+                <option value="">不指定</option>
+                <option value="low">很累 / 精力低</option>
+                <option value="medium">一般</option>
+                <option value="high">很清醒 / 精力好</option>
+              </select>
+            </label>
+            <label>生理数据来源
+              <select id="healthSource">
+                <option value="dataset">数据集回放（Human Rhythms）</option>
+                <option value="manual">手动输入生理数据</option>
+                <option value="health_app">模拟读取健康App</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="manualHealth" class="health-panel hidden">
+            <div class="form-grid two">
+              <label>睡眠效率（%，可选）
+                <input id="manualEfficiency" type="number" min="0" max="100" step="1" placeholder="如 92" />
+              </label>
+              <label>静息心率（bpm，可选）
+                <input id="manualRestingHr" type="number" min="25" max="220" step="1" placeholder="如 58" />
+              </label>
+              <label>昨日步数（可选）
+                <input id="manualStepsPrev" type="number" min="0" max="60000" step="100" placeholder="如 9000" />
+              </label>
+              <label>今日9点前步数（可选）
+                <input id="manualStepsToday" type="number" min="0" max="10000" step="10" placeholder="如 500" />
+              </label>
+            </div>
+            <p class="muted small" style="margin:5px 0 0">手动值会作为 <code>runtime_context</code>（source=manual）覆盖模型特征；睡眠时长用上方“昨晚睡眠”输入。与数据集 Fitbit 的差异会在结果中提示。</p>
+          </div>
+
+          <div id="healthAppBox" class="health-panel hidden">
+            <div class="health-app-head">
+              <button class="btn tiny" id="readHealthAppBtn" type="button">模拟读取健康App数据</button>
+              <span id="healthAppStatus" class="muted small">未读取；直接发送时 Agent 会自动随机读取。</span>
+            </div>
+            <div id="healthAppPreview" class="health-preview muted small"></div>
+            <p class="muted small" style="margin:5px 0 0">读取的是 <code>data/virtual_health/</code> 中的<strong>模拟数据</strong>（非真实个人数据，不用于训练）；Agent 会通过工具 <code>get_health_app_data</code> 读取并把值用于 <code>predict_state</code>（source=health_app）。</p>
+          </div>
+
+          <div class="subhead">
+            <h3>今日任务</h3>
+            <button class="btn tiny" id="addTaskBtn">+ 添加任务</button>
+          </div>
+          <div class="rows" id="taskRows"></div>
+
+          <div class="subhead">
+            <h3>固定安排</h3>
+            <button class="btn tiny" id="addEventBtn">+ 添加固定事件</button>
+          </div>
+          <div class="rows" id="eventRows"></div>
+
+          <div class="form-foot">
+            <label class="check"><input type="checkbox" id="includeMeals" checked /> 排程时建议午餐/晚餐</label>
+            <span class="muted small">任务时长留空时由 <code>estimate_task</code> 用模板/历史估算；排程时间由确定性程序计算，LLM 不手算。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chat-card">
+        <div class="card-head">
+          <div>
+            <h2>自然语言入口</h2>
+            <p class="muted">预测 → 取上下文/历史/天气/事件 → 调模型 → 估时 → 排程 → 记录日志。</p>
+          </div>
+          <span class="pill small" id="sessionPill">session …</span>
+        </div>
+        <div class="quick-row" id="quickRow"></div>
+        <div class="chat" id="chat"></div>
+        <div class="composer">
+          <textarea id="messageInput" rows="2" placeholder="例如：帮我排一下今天的计划：写作业90分钟、跑步30分钟，下午3点组会。"></textarea>
+          <button class="btn primary" id="sendBtn">发送</button>
+        </div>
+        <div class="chat-hint muted small">提示：发送后右侧会展示状态、计划、工具调用轨迹与日志；“新会话”可清空多轮上下文。</div>
+      </div>
+    </section>
+
+    <!-- ============ 右栏：结果 ============ -->
+    <section class="right-col">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="state">状态预测</button>
+        <button class="tab" data-tab="plan">今日计划</button>
+        <button class="tab" data-tab="trace">工具轨迹</button>
+        <button class="tab" data-tab="logs">日志 / 调试</button>
+        <button class="tab" data-tab="model">模型与边界</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-state">
+        <div class="empty" id="stateEmpty">
+          <div class="empty-icon">◐</div>
+          <h3>等待一次状态预测</h3>
+          <p>发送“帮我预测一下今天的状态”或“帮我排一下今天的计划”。<br/>分数只会来自自建模型工具 <code>predict_state</code>，不会由 LLM 编造。</p>
+        </div>
+        <div id="stateContent" class="hidden">
+          <div class="state-meta" id="stateMeta"></div>
+          <div class="state-grid" id="stateCards"></div>
+          <div class="info-grid">
+            <div class="mini-card"><h4>主要关联因素</h4><div id="factorsBox" class="muted">—</div></div>
+            <div class="mini-card"><h4>缺失与不确定性</h4><div id="uncertaintyBox" class="muted">—</div></div>
+          </div>
+          <div class="mini-card"><h4>数据来源</h4><div id="sourcesBox" class="muted small">—</div></div>
+          <div class="mini-card hidden" id="healthDataCard"><h4>生理数据来源</h4><div id="healthDataBox" class="muted small">—</div></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-plan">
+        <div class="empty" id="planEmpty">
+          <div class="empty-icon">▦</div>
+          <h3>还没有排程</h3>
+          <p>发送“帮我排一下今天的计划”，或填写左侧任务/固定事件后发送。<br/>排程由确定性 <code>plan_day</code> 计算，包含冲突检查、未排入任务与备选。</p>
+        </div>
+        <div id="planContent" class="hidden">
+          <div class="plan-meta" id="planMeta"></div>
+          <div class="timeline" id="planTimeline"></div>
+          <div class="info-grid">
+            <div class="mini-card"><h4>未排入 / 提醒</h4><div id="planWarnings" class="muted">—</div></div>
+            <div class="mini-card"><h4>备选</h4><div id="planAlternatives" class="muted">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-trace">
+        <div class="empty" id="traceEmpty">
+          <div class="empty-icon">⌁</div>
+          <h3>暂无工具调用</h3>
+          <p>每次工具调用都会记录：时间、用户输入（脱敏）、工具名、参数（脱敏）、输出摘要、是否成功、延迟。</p>
+        </div>
+        <div id="traceContent" class="hidden">
+          <div class="guard-box" id="guardBox"></div>
+          <div id="traceList" class="trace-list"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-logs">
+        <div class="logs-head">
+          <div><h3>日志与调试</h3><p class="muted small">JSONL 日志：<code>logs/tool_calls.jsonl</code> / <code>logs/events.jsonl</code>。健康/反馈参数脱敏，不记录原始敏感健康值。</p></div>
+          <button class="btn tiny" id="refreshLogsBtn">刷新日志</button>
+        </div>
+        <div class="log-grid">
+          <div class="mini-card"><h4>最近工具调用</h4><div id="toolLogs" class="log-list muted">—</div></div>
+          <div class="mini-card"><h4>最近事件</h4><div id="eventLogs" class="log-list muted">—</div></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-model">
+        <div id="modelContent" class="model-content"><p class="muted">加载模型信息…</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>数据：Human Rhythms Dataset（Zhao et al., IMWUT 2025, DOI 10.1145/3770698）· 仅用于课程项目</span>
+    <span>状态为日级自评估计，不是医学诊断；关联不等于因果。用户决定休息时间，系统不预测睡眠开始时间。</span>
+  </footer>
+
+  <!-- ============ 部署/API 设置面板 ============ -->
+  <div class="modal-backdrop hidden" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-card setup-card">
+      <button class="modal-close" id="setupClose" type="button" aria-label="关闭">×</button>
+      <div class="setup-head">
+        <div>
+          <span class="eyebrow">DEPLOYMENT / SETUP</span>
+          <h2 id="setupTitle">开始使用 · 三步配置</h2>
+          <p class="muted">拉取模型与工具 → 配置 LLM API → 开始对话。密钥只保存在本机 <code>.env</code>（gitignored），不会上传、不会回显。</p>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <section class="setup-step">
+          <div class="step-head"><span class="step-num">1</span><div><h3>模型与工具</h3><p class="muted small">模型参数、特征表、模拟健康数据与 9 个工具 Schema</p></div></div>
+          <div class="setup-status" id="setupModelStatus">检查中…</div>
+          <div class="setup-actions">
+            <button class="btn tiny" id="fetchModelBtn" type="button">检查 / 拉取模型包</button>
+          </div>
+          <p class="muted small">默认仓库已带模型；若你的克隆没有 <code>models/state_model.joblib</code>，会从本地 <code>dist/</code> 或 GitHub Release 拉取。</p>
+        </section>
+
+        <section class="setup-step">
+          <div class="step-head"><span class="step-num">2</span><div><h3>LLM API</h3><p class="muted small">真实 LLM 或 MockLLM；可随时切换</p></div></div>
+          <div class="setup-status" id="setupLlmStatus">检查中…</div>
+          <div class="setup-hostapis" id="setupHostApis"></div>
+          <div class="setup-form">
+            <label>Provider
+              <select id="setupProvider"></select>
+            </label>
+            <div class="form-grid two">
+              <label>base_url
+                <input id="setupBaseUrl" type="text" placeholder="https://.../v1" autocomplete="off" />
+              </label>
+              <label>model
+                <input id="setupModel" type="text" placeholder="model-name" autocomplete="off" />
+              </label>
+            </div>
+            <label>API Key（留空则使用主机已检测到的 API；不会回显）
+              <input id="setupApiKey" type="password" placeholder="sk-... / 网关 key" autocomplete="new-password" />
+            </label>
+            <div class="setup-actions">
+              <button class="btn tiny primary" id="saveApiBtn" type="button">测试并保存</button>
+              <button class="btn tiny" id="autoApiBtn" type="button">自动检测主机 API</button>
+              <button class="btn tiny" id="mockApiBtn" type="button">暂用 MockLLM</button>
+            </div>
+            <p class="muted small" id="setupProviderNote"></p>
+          </div>
+        </section>
+
+        <section class="setup-step">
+          <div class="step-head"><span class="step-num">3</span><div><h3>开始使用</h3><p class="muted small">配置完成后直接回到对话</p></div></div>
+          <div class="setup-status" id="setupReadyStatus">—</div>
+          <ul class="setup-list">
+            <li>模型分数只来自 <code>predict_state</code>，LLM 不编造分数</li>
+            <li>计划时间只来自确定性 <code>plan_day</code>，LLM 不手算时间</li>
+            <li>用户纠正用 <code>save_feedback</code> 留痕，不覆盖原预测</li>
+            <li>健康App数据是 <code>data/virtual_health/</code> 的模拟数据，不用于训练</li>
+          </ul>
+          <p class="muted small">想了解模型/工具/LLM 怎么连接？见仓库 <code>docs/模型_工具_LLM_工作流说明.md</code>。</p>
+        </section>
+      </div>
+
+      <div class="setup-msg" id="setupMsg"></div>
+      <div class="setup-foot">
+        <span class="muted small">修改会立即热重载 Agent；重启后仍生效（<code>.env</code>）。</span>
+        <button class="btn" id="setupDoneBtn" type="button">完成，开始使用</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
