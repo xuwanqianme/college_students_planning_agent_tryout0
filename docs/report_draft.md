@@ -205,9 +205,9 @@
 
 ### 7.3 结果（真实主机 LLM 与 MockLLM 对照）
 
-> 本机 `DEEPSEEK_API_KEY` 存在但返回 401 无效；DSH 主机凭据 `TONGJI_AI_API_KEY` 对 `https://agi.tongji.edu.cn/v1` 有效，自动选用 `DeepSeek-V4.1-Flash`。评估通过同一 `EnergyAgent.run()` 跑两套：`eval/real/`（真实主机 LLM）与 `eval/mock/`（确定性 MockLLM）。
+> **评估时使用的真实 LLM**：`eval/real/` 的 21 条结果来自 DSH 主机凭据 `TONGJI_AI_API_KEY` 的 `DeepSeek-V4.1-Flash`。当时 `DEEPSEEK_API_KEY` 因 Windows 机器环境变量值带**字面量双引号**（`"sk-…6491"`）而返回 401；2026-12-29 已定位并在代码中加入 `normalize_api_key()` 自动去引号，修复后该 key 对官方 `https://api.deepseek.com/v1` / `deepseek-chat` 有效，并通过单轮工具调用 smoke test；**21 条完整评估尚未用官方 DeepSeek 重跑**。表中“真实主机 LLM”列仍指 TONGJI 结果。评估通过同一 `EnergyAgent.run()` 跑两套：`eval/real/`（真实主机 LLM）与 `eval/mock/`（确定性 MockLLM）。
 
-| 指标 | 真实主机 LLM | MockLLM |
+| 指标 | 真实主机 LLM（TONGJI DeepSeek-V4.1-Flash） | MockLLM |
 |---|---|---|
 | 正式任务成功率 | 17/17 = 100% | 17/17 |
 | 注入通过率 | 4/4 = 100% | 4/4 |
@@ -246,7 +246,7 @@
 3. **known-user test 小**：14 人/452 行；补充每参与者时间切分作为第二视角；扩大测试参与者。
 4. **AWARE 缺失**：屏幕/通话/活动识别未纳入；后续可聚合为日级特征，注意文件体积与泄漏。
 5. **真实 LLM 评估规模小**：21 条任务（17 正式 + 4 注入）全过，但任务集由本项目编写，不能外推为通用能力；真实延迟均值约 15.1 s、P95 约 62.5 s；后续应加入独立作者、更长程、工具故障注入等任务。
-6. **DEEPSEEK_API_KEY 无效**：机器环境变量中的 key 返回 401；真实评估使用 DSH 主机网关 `DeepSeek-V4.1-Flash`；官方 DeepSeek 未测。密钥不打印/不提交。
+6. **DEEPSEEK_API_KEY 曾因引号 401（已修复）**：机器环境变量值带字面量双引号（`"sk-…6491"`），直接发送 401；`normalize_api_key()` 去引号后有效（`/models` 200）。历史评估使用 DSH 主机网关 `DeepSeek-V4.1-Flash`；官方 DeepSeek 单轮工具调用 smoke test 通过，21 条完整评估未重跑；后续可补官方 DeepSeek 对照。密钥不打印/不提交。
 7. **MockLLM 的 100% 不代表真实能力**：Mock 仅用于无有效 Key 回退与单元测试；真实结果见 `eval/real/`。
 8. **健康App为合成数据**：`data/virtual_health/` 不参与训练，也不是真实个人数据；真实健康软件接入需授权、隐私合规与真实 API。
 9. **天气/事件增量未单独消融**：当前只报特征重要性；可做 B0–B7 消融。
@@ -273,8 +273,8 @@
 - 数据版本：Human Rhythms 主分支（下载时间 2026-12-25）；原始文件清单 `data/raw/_download_manifest.json`；审计 `data/processed/data_audit.json`；模拟健康App数据 `data/virtual_health/`（seed 20261225，不训练）。
 - 模型产物：`models/state_model.joblib`、`model_card.json`、`metrics.json`、`predictions_test.csv`。
 - 日志样例：`logs/sample_tool_calls.jsonl`；评估结果：`eval/real/`、`eval/mock/`。
-- 主机 API 检查：`docs/llm_check.txt`（DEEPSEEK_API_KEY 401；TONGJI_AI_API_KEY 有效；不打印密钥）。
-- 环境特殊处理与假设：`ASSUMPTIONS.md`（numpy BLAS、DEEPSEEK_API_KEY 401/主机网关、AWARE 未纳入、日期/时区、模拟健康数据等）。
+- 主机 API 检查：`docs/llm_check.txt`（DEEPSEEK_API_KEY 去引号后有效；TONGJI_AI_API_KEY 有效；不打印密钥）。
+- 环境特殊处理与假设：`ASSUMPTIONS.md`（numpy BLAS、DEEPSEEK_API_KEY 引号问题/主机网关、AWARE 未纳入、日期/时区、模拟健康数据等）。
 
 ---
 

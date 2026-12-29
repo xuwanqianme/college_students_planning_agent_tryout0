@@ -289,18 +289,20 @@ LLM 擅长理解语言，但不擅长：精确查数据、保证数值一致、�
 ### 5.2 主机 API 自动检测（本项目已实现）
 
 `src/agent/llm.py` 启动时按顺序检查：
-1. 进程环境变量；
-2. Windows 持久化环境变量（机器/用户）；
-3. 项目 `.env`（gitignored）；
+1. 进程环境变量（含已加载的项目 `.env`，gitignored）；
+2. Windows **用户**环境变量；
+3. Windows **机器**环境变量；
 4. DSH 本机凭据 `~/.dsh/.credentials.yaml` 的 `refs.TONGJI_AI_API_KEY`（可关）。
 
-每个候选 key 用 `GET {base_url}/models` 验证；**第一个有效的**被使用，否则回退 MockLLM。运行 `python scripts/check_llm.py` 可看状态（key 只显示后 4 位）。
+每个候选 key 先经 `normalize_api_key()` 去掉首尾空白和误加的引号，再用 `GET {base_url}/models` 验证；**第一个有效的**被使用，否则回退 MockLLM。运行 `python scripts/check_llm.py` 可看状态（key 只显示后 4 位）。
 
-**本机检查结果（2026-12-25）**：
-- `DEEPSEEK_API_KEY`：在 Windows 机器环境变量中存在，但官方 DeepSeek 接口返回 **401 invalid** → 不可用。
-- `TONGJI_AI_API_KEY`（DSH 主机凭据）：对 `https://agi.tongji.edu.cn/v1` 有效；模型 `DeepSeek-V4.1-Flash` 支持工具调用 → **自动选用**。
-- 因此当前 UI 运行模式为 `openai:DeepSeek-V4.1-Flash`，不再使用 MockLLM；若网关不可用/Key 失效，才回退 MockLLM。
-- 想强制 Mock：`LLM_PROVIDER=mock`；想用官方 DeepSeek：把有效的 `DEEPSEEK_API_KEY` 放进环境/.env，`LLM_BASE_URL=https://api.deepseek.com/v1`、`LLM_MODEL=deepseek-chat`。
+**本机检查结果（2026-12-29 更新）**：
+- `DEEPSEEK_API_KEY`：Windows 机器环境变量里的值被存成了 `"sk-…6491"`（**带字面量双引号**，总长 37；实际 35 字符），直接发送会 **401**（错误里的 `****491\"` 就是引号）。`normalize_api_key()` 去掉引号后 `/models` 返回 200，**key 有效**；官方 `deepseek-chat` 单轮工具调用 smoke test 通过。
+- `TONGJI_AI_API_KEY`（DSH 主机凭据）：对 `https://agi.tongji.edu.cn/v1` 有效；`DeepSeek-V4.1-Flash` 支持工具调用；作为后备也有效。
+- 当前 `auto` 会优先使用官方 DeepSeek（`openai:deepseek-chat`）；若 DeepSeek 不可用则尝试 TONGJI，仍无有效 key 才回退 MockLLM。
+- 历史 21 条 `eval/real/` 评估是在修复前使用 TONGJI `DeepSeek-V4.1-Flash` 跑的；官方 DeepSeek 的 21 条完整评估未重跑。
+- 想强制 Mock：`LLM_PROVIDER=mock`；想强制 TONGJI：可用 `.env` 的 `LLM_API_KEY=<TONGJI key>` + `LLM_BASE_URL=https://agi.tongji.edu.cn/v1` + `LLM_MODEL=DeepSeek-V4.1-Flash`（`LLM_API_KEY` 优先于 `DEEPSEEK_API_KEY`）。
+- 环境变量清理命令见 `README.md` §12「DEEPSEEK_API_KEY 带引号问题」。
 
 > 密钥只在本机使用，不写入源码、不打印、不提交；`.env` 已在 `.gitignore`。
 
@@ -370,7 +372,7 @@ for step in range(max_steps):
 
 1. 推荐入口 `start.py`：检查 `models/` 与 `data/processed/` 是否就绪；缺失则从本地 `dist/` 或 GitHub Release 拉取模型/工具包（`src/assets.py`）；随后启动 `app.py`；
 2. `app.py` 读 `config.yaml`；`ToolRuntime` 加载 `data/processed/obs_*.csv`、`models/state_model.joblib`、SQLite（`data/agent.db`）；
-3. `EnergyAgent` 调 `build_llm`：检测主机 API（DEEPSEEK 无效 → TONGJI 有效）→ 真实 LLM；否则 MockLLM；若终端可交互且没有有效 API，`start.py` 可引导写入 `.env`；
+3. `EnergyAgent` 调 `build_llm`：检测主机 API（DEEPSEEK 去引号后有效 → 优先官方 `deepseek-chat`；TONGJI 有效作为后备）→ 真实 LLM；否则 MockLLM；若终端可交互且没有有效 API，`start.py` 可引导写入 `.env`；
 4. 启动 HTTP 服务，页面 `GET /api/meta` 拿到默认用户/日期/模型/LLM 模式；
 5. 页面右上角 **⚙ 设置 / API** 可随时查看部署状态、配置 API、拉取模型；保存后调用 `/api/setup/api` 写 `.env` 并热重载 Agent（无需重启）。
 
@@ -527,8 +529,8 @@ get_context → 返回会话状态（用户/日期/任务/固定事件/偏好/�
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| 右上角显示 MockLLM | 没有有效主机 API，或 `LLM_PROVIDER=mock` | 运行 `python scripts/check_llm.py`；看 `DEEPSEEK_API_KEY` 是否 401；配置 `.env` 或使用有效主机 Key |
-| DEEPSEEK_API_KEY 显示 present 但 valid=False | 机器环境变量里的 key 失效（401） | 换有效 key；或使用已验证的 TONGJI 主机网关（当前自动选用） |
+| 右上角显示 MockLLM | 没有有效主机 API，或 `LLM_PROVIDER=mock` | 运行 `python scripts/check_llm.py`；检查 `DEEPSEEK_API_KEY` 是否带引号/无效；配置 `.env` 或使用有效主机 Key |
+| DEEPSEEK_API_KEY 显示 present 但 valid=False | 机器环境变量值带字面量引号（本机曾为 `"sk-…491"`），或 key 确实失效 | 项目已自动去引号；若仍 401 则换有效 key；清理环境变量见 `README.md` §12；TONGJI 可作为后备 |
 | 回答没有分数 | 没调 `predict_state`，或调用失败 | 看“工具轨迹”；失败时回答应说明，不编造 |
 | 计划有未排入 | 可用时段不足/固定事件占用/低状态高负荷任务 | 看 `unscheduled` 原因与备选；调时段/优先级/当前状态 |
 | 预测分数没变 | 用户纠正睡眠但模型保留 Fitbit（user_report 模式），或用了原预测重排 | 这是设计：不静默覆盖；可选手动/健康App模式显式覆盖，或看“原预测保留”说明 |

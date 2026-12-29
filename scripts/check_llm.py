@@ -39,6 +39,7 @@ def main() -> int:
 
     print("Host LLM API check (keys are masked; no secret is printed)")
     print("=" * 78)
+    print("Note: surrounding quotes/whitespace in env values are trimmed automatically.")
     print(f"{'key name':22s} {'source':16s} {'key':10s} {'valid':7s} {'base_url / model'}")
     print("-" * 78)
     for r in rows:

@@ -6,7 +6,7 @@
 
 ```powershell
 $PY = "D:\ProgramFiles\miniconda3\envs\sklearn-env\python.exe"
-& $PY scripts/check_llm.py     # 确认主机 API 状态（DEEPSEEK 可能 401；TONGJI 有效则自动用真实 LLM）
+& $PY scripts/check_llm.py     # 确认主机 API 状态（DEEPSEEK/ TONGJI 有效则自动用真实 LLM）
 & $PY start.py                # 推荐入口：检查模型/API 后启动
 # 浏览器打开 http://127.0.0.1:8501（start.py 会自动打开）
 # 若右上角不是真实 LLM：点“设置 / API”配置，或点“自动检测主机 API”
@@ -114,7 +114,7 @@ $PY = "D:\ProgramFiles\miniconda3\envs\sklearn-env\python.exe"
 **口播**：
 
 > 用户纠正时，系统先 `save_feedback` 留痕，原预测保留；当前主观状态只用于重排，不偷偷改模型分数。取消固定事件、改任务时段也一样重排。安全方面，白名单只允许 9 个工具，直接注入、越权工具、其他用户、工具文本里的间接注入都会被拦截或中和；日志脱敏、可追溯。  
-> 已知缺口：AWARE 屏幕/通话/活动识别特征未纳入；`DEEPSEEK_API_KEY` 无效，真实评估用 DSH 主机网关 `DeepSeek-V4.1-Flash`；健康App数据为模拟；真实 LLM 21 条任务全过但规模小、延迟高（均值约 15.1s，P95 约 62.5s，不同次运行有波动）。报告、视频、分工材料都在 `docs/`。
+> 已知缺口：AWARE 屏幕/通话/活动识别特征未纳入；`DEEPSEEK_API_KEY` 曾因环境变量外层引号 401，项目已自动去引号修复（历史评估使用 TONGJI `DeepSeek-V4.1-Flash`）；健康App数据为模拟；真实 LLM 21 条任务全过但规模小、延迟高（均值约 15.1s，P95 约 62.5s，不同次运行有波动）。报告、视频、分工材料都在 `docs/`。
 
 **最后画面**：停在“模型与边界”或“日志/调试”页，字幕：`README.md` / `ASSUMPTIONS.md` / `eval/metrics.json`。
 

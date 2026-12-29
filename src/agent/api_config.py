@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .llm import ROOT, _mask, load_dotenv, validate_api_key
+from .llm import ROOT, _mask, load_dotenv, normalize_api_key, validate_api_key
 
 ENV_PATH = ROOT / ".env"
 
@@ -154,7 +154,7 @@ def configure_llm(
             "message": "已恢复自动检测；将使用主机上第一个有效 API，否则回退 MockLLM。",
         }
 
-    key = (api_key or "").strip()
+    key = normalize_api_key(api_key)
     base = (base_url or preset.get("base_url") or "").strip().rstrip("/")
     mdl = (model or preset.get("model") or "").strip()
     if not key:
@@ -185,7 +185,7 @@ def configure_llm(
 def env_summary() -> dict[str, Any]:
     """Non-secret view of the local .env configuration."""
     load_dotenv()
-    key = os.environ.get("LLM_API_KEY") or ""
+    key = normalize_api_key(os.environ.get("LLM_API_KEY") or "")
     return {
         "env_file": str(ENV_PATH),
         "env_exists": ENV_PATH.exists(),

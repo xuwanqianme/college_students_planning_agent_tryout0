@@ -182,23 +182,39 @@ def _dsh_credentials_path() -> Path:
     return Path.home() / ".dsh" / ".credentials.yaml"
 
 
+def normalize_api_key(value: str | None) -> str:
+    """Trim whitespace and accidental surrounding quotes from an API key.
+
+    Windows users sometimes store env vars as ``"sk-..."`` (the quotes become
+    part of the value, e.g. via a nested ``setx`` / registry write).  Sending
+    those quotes as part of the Bearer token causes HTTP 401, while the key
+    itself is valid.  API keys never intentionally start/end with quotes.
+    """
+    return (value or "").strip().strip('"').strip("'").strip()
+
+
 def _read_windows_env(name: str) -> str | None:
-    """Read a persisted Windows env var (machine or user) even if this process predates it."""
+    """Read a persisted Windows env var (user or machine) even if this process predates it.
+
+    User-level values are checked first: this matches Windows' own precedence
+    (user env overrides machine env for new processes) and lets a user fix a
+    broken machine-level value without administrator rights.
+    """
     if os.name != "nt":
         return None
     try:
         import winreg  # type: ignore
 
         locations = [
-            (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
             (winreg.HKEY_CURRENT_USER, r"Environment"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
         ]
         for root, path in locations:
             try:
                 with winreg.OpenKey(root, path) as k:
                     val, _ = winreg.QueryValueEx(k, name)
-                    if val:
-                        return str(val)
+                    if val and str(val).strip():
+                        return normalize_api_key(str(val))
             except OSError:
                 continue
     except Exception:  # noqa: BLE001
@@ -229,6 +245,9 @@ def _mask(key: str) -> str:
 
 def validate_api_key(base_url: str, api_key: str, timeout: int = 15) -> tuple[bool, str]:
     """Validate a key with GET /models; fall back to a tiny chat if /models is 404."""
+    api_key = normalize_api_key(api_key)
+    if not api_key:
+        return False, "empty API key"
     url = base_url.rstrip("/") + "/models"
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {api_key}", "User-Agent": "energy-agent-course-project/1.0"})
     try:
@@ -266,7 +285,7 @@ def discover_host_apis(cfg: dict[str, Any] | None = None, include_dsh: bool = Tr
     env_keys: dict[str, str] = {}
     sources: dict[str, str] = {}
     for name in KEY_ORDER:
-        val = os.environ.get(name)
+        val = normalize_api_key(os.environ.get(name))
         if not val:
             val = _read_windows_env(name)
             if val:
@@ -278,6 +297,7 @@ def discover_host_apis(cfg: dict[str, Any] | None = None, include_dsh: bool = Tr
     dsh_refs = _read_dsh_refs() if include_dsh else {}
     # Add DSH keys that are not already found.
     for name, val in dsh_refs.items():
+        val = normalize_api_key(val)
         if name in KEY_ORDER and val and name not in env_keys:
             env_keys[name] = val
             sources[name] = "dsh-credentials"
@@ -371,11 +391,11 @@ def build_llm(cfg: dict[str, Any] | None = None, force_mock: bool = False, valid
 
 def _resolve_key_for(name: str) -> str:
     """Resolve a key name from env, Windows persisted env, .env, or DSH credentials (never logged)."""
-    val = os.environ.get(name) or _read_windows_env(name)
+    val = normalize_api_key(os.environ.get(name)) or _read_windows_env(name)
     if val:
         return val
     refs = _read_dsh_refs()
-    return refs.get(name, "")
+    return normalize_api_key(refs.get(name, ""))
 
 
 def describe_llm(llm: Any) -> dict[str, Any]:

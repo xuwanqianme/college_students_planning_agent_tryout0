@@ -36,7 +36,7 @@ Get-ChildItem -Recurse -Force -File -ErrorAction SilentlyContinue |
 ```
 
 - 正常应只有 `.env.example` 的占位符（`sk-...`），没有真实 key。
-- `docs/llm_check.txt` 里只有 `***491"` / `***ea18` 这类**后 4 位**（key 可能变化，以文件为准），可上传。
+- `docs/llm_check.txt` 里只有 `***6491` / `***ea18` 这类**后 4 位**（key 可能变化，以文件为准），可上传。
 - 如果发现真实 key：**立刻去服务商控制台吊销/轮换**，再继续。
 
 ---
@@ -77,7 +77,7 @@ cd D:\veiledia\Hanako_Shan_Workplace\sklearn\our_agent
 $PY = "D:\ProgramFiles\miniconda3\envs\sklearn-env\python.exe"
 
 & $PY start.py --check          # 模型/数据/API 状态
-& $PY -m unittest discover -s tests -v   # 30 tests OK
+& $PY -m unittest discover -s tests -v   # 31 tests OK
 & $PY scripts/export_release.py # 重新生成 dist/ 模型包与 tool_manifest
 ```
 
@@ -332,7 +332,7 @@ git push
 | 推送后网页看不到模型 | `.gitignore`/没 add | `git ls-files models`；`git add models data/processed data/virtual_health dist` 再提交 |
 | 别人 clone 后缺模型 | 仓库没带 `models/` | 发 Release 并设置 `assets.github_repo`；对方 `python scripts/fetch_model.py` |
 | `python start.py` 提示无模型且拉取失败 | Release/URL 未配置 | 本地 `python scripts/export_release.py`；或 `--bundle dist/...`；或 `MODEL_BUNDLE_URL` |
-| 设置面板保存失败 | key 无效 / base_url 错 | 检查 key、`base_url` 是否 `/v1` 结尾；本机 `DEEPSEEK_API_KEY` 是 401，用有效 key 或“自动检测” |
+| 设置面板保存失败 | key 无效 / base_url 错 | 检查 key、`base_url` 是否 `/v1` 结尾；本机 `DEEPSEEK_API_KEY` 曾因外层引号 401，项目已自动去引号；仍失败则换有效 key 或“自动检测” |
 | 误提交 `.env` | 没看 `git status` | 立刻轮换 key；`git rm --cached .env`；清理历史；确认 `.gitignore` |
 | 仓库很大 | `data/raw`、`.zip` 或日志 | `git count-objects -vH`；确认 `data/raw`/`data/tmp`/`logs/*.log` 被忽略；大文件用 Release |
 
@@ -343,7 +343,7 @@ git push
 - [ ] `git status` 干净（或只有想提交的改动）
 - [ ] `git ls-files` 中没有 `.env`、`data/raw/`、`data/agent.db`、`co/`、真实 key
 - [ ] `README.md` 的截图、链接、命令与实际一致
-- [ ] `python -m unittest discover -s tests -v` 通过（30 项）
+- [ ] `python -m unittest discover -s tests -v` 通过（31 项）
 - [ ] `python start.py --check` 显示模型/数据就绪
 - [ ] 网页 **⚙ 设置 / API** 能打开，模型状态为 `state_model_v2`
 - [ ] 仓库公开后，用新目录 clone 能按 README 启动

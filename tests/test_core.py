@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 from src import assets  # noqa: E402
 from src.agent.agent import EnergyAgent  # noqa: E402
 from src.agent import api_config  # noqa: E402
+from src.agent.llm import normalize_api_key  # noqa: E402
 from src.agent.mock_llm import MockLLM  # noqa: E402
 from src.agent.guardrails import (  # noqa: E402
     check_user_input,
@@ -498,6 +499,12 @@ class DeploymentTests(unittest.TestCase):
         self.assertNotIn("OLD_KEY", text)
         api_config.write_env_updates({"LLM_API_KEY": None}, path=p)
         self.assertNotIn("LLM_API_KEY", p.read_text(encoding="utf-8"))
+
+    def test_api_key_surrounding_quotes_are_trimmed(self):
+        self.assertEqual(normalize_api_key(' "sk-test-1234" '), "sk-test-1234")
+        self.assertEqual(normalize_api_key("'sk-test-1234'"), "sk-test-1234")
+        self.assertEqual(normalize_api_key("sk-test-1234"), "sk-test-1234")
+        self.assertEqual(normalize_api_key(None), "")
 
     def test_bundle_status_skip_fetch_and_tool_manifest(self):
         st = assets.bundle_status()

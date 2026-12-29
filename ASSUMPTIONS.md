@@ -91,23 +91,36 @@ project, as required by the project brief ("做合理假设并写进 ASSUMPTIONS
 ## 5. LLM interface
 
 - **Host API auto-detection** (`src/agent/llm.py`): at startup the project checks
-  process env, Windows persisted env, project `.env` (gitignored), and optionally
-  DSH's local credential store `~/.dsh/.credentials.yaml` (`refs.TONGJI_AI_API_KEY`),
-  then validates each candidate with `GET {base_url}/models`.  The first valid key
-  is used; if none is valid, it falls back to deterministic MockLLM.  Run
+  process env (including project `.env`, gitignored), Windows **user** env, Windows
+  **machine** env, and optionally DSH's local credential store
+  `~/.dsh/.credentials.yaml` (`refs.TONGJI_AI_API_KEY`), then validates each
+  candidate with `GET {base_url}/models`.  The first valid key is used; if none is
+  valid, it falls back to deterministic MockLLM.  Run
   `python scripts/check_llm.py` to inspect status (keys are masked; no secret is
   printed or committed).
-- **What was found on this host (2026-12-25)**:
-  - `DEEPSEEK_API_KEY` exists in Windows **machine** environment (masked
-    `***491"` at the time of writing) but the official DeepSeek endpoint returns
-    **HTTP 401 invalid**.
-  - DSH host credential `TONGJI_AI_API_KEY` (35 chars, ends `ea18`) is valid
-    against `https://agi.tongji.edu.cn/v1`; model `DeepSeek-V4.1-Flash` supports
-    OpenAI-compatible function calling.  Auto mode selects it (mode
-    `openai:DeepSeek-V4.1-Flash`).
-  - Because `DEEPSEEK_API_KEY` is invalid, the project does **not** blindly use
-    it; `check_llm.py` reports it and auto mode falls through to the valid host
-    gateway.  No key value is printed in logs/UI.
+- **What was found on this host (2026-12-29)**:
+  - `DEEPSEEK_API_KEY` exists in Windows **machine** environment, but the value
+    was stored with **literal surrounding double quotes** (`"sk-…6491"`,
+    37 chars; actual key 35).  Sending the quoted value produced HTTP 401 with
+    `****491\" invalid`; the key itself is valid (GET `/models` → 200 after
+    trimming quotes).
+  - Fix in code: `normalize_api_key()` trims whitespace and surrounding
+    single/double quotes for process env, Windows user/machine env, `.env`, and
+    DSH refs; `_read_windows_env` now checks user env before machine env (matching
+    Windows precedence for new processes).  `scripts/check_llm.py` now reports
+    DEEPSEEK `valid=True`; auto mode selects official DeepSeek
+    (`https://api.deepseek.com/v1`, `deepseek-chat`).  A single-turn function-call
+    smoke test with the official endpoint passed.
+  - DSH host credential `TONGJI_AI_API_KEY` (ends `ea18`) is also valid against
+    `https://agi.tongji.edu.cn/v1`; model `DeepSeek-V4.1-Flash` supports
+    OpenAI-compatible function calling.  It is the fallback if DeepSeek fails.
+  - Historical 21-task evaluation (`eval/real/`) was run **before** this fix with
+    TONGJI `DeepSeek-V4.1-Flash`; the full 21-task suite has not been re-run with
+    official DeepSeek.  No key value is printed in logs/UI.
+  - Recommended cleanup of the Windows value (quoted below without the secret):
+    `[Environment]::SetEnvironmentVariable('DEEPSEEK_API_KEY', $v.Trim().Trim('"'), 'Machine')`
+    from an elevated PowerShell, or `'User'` from a normal PowerShell; the project
+    works either way because of `normalize_api_key()`.
 - `.env` is supported for pinning a provider (`LLM_PROVIDER`, `LLM_API_KEY`,
   `DEEPSEEK_API_KEY`, `TONGJI_AI_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`); see
   `.env.example`.  `.env` is gitignored.
@@ -225,9 +238,13 @@ project, as required by the project brief ("做合理假设并写进 ASSUMPTIONS
   noisy; a larger per-participant time split is a recommended improvement.
 - AWARE screen/call/activity-recognition features are absent; weather/event
   increments are not ablated separately (only feature importance).
-- The host `DEEPSEEK_API_KEY` is invalid (401); real-LLM evaluation therefore
-  uses the DSH host gateway `https://agi.tongji.edu.cn/v1` /
-  `DeepSeek-V4.1-Flash`.  Official DeepSeek API quality/latency was not tested.
+- The host `DEEPSEEK_API_KEY` was stored with literal surrounding quotes
+  (`"sk-…6491"`) and therefore returned 401 before normalization; after
+  `normalize_api_key()` it is valid.  Historical real-LLM evaluation used the
+  DSH host gateway `https://agi.tongji.edu.cn/v1` / `DeepSeek-V4.1-Flash`; the
+  official DeepSeek endpoint passed a single-turn tool-call smoke test, but the
+  full 21-task suite was not re-run with it.  API quality/latency comparisons
+  between the two gateways remain untested.
 - Real-LLM and MockLLM results differ; both are reported separately.  MockLLM
   100% on the task set should not be read as real-LLM accuracy.
 - `data/virtual_health/` is synthetic and not used for training; it is a

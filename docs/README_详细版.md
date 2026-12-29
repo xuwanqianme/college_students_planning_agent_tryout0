@@ -4,6 +4,8 @@
 
 > 课程：智能数据分析（5000705000702）期末综合性作业 · 路线一：经典机器学习 + 大模型与智能体
 > 数据：Human Rhythms Dataset（Zhao et al., IMWUT 2025, DOI 10.1145/3770698）
+>
+> **归档说明**：本文件是旧版详细 README。最新入口/接口/部署说明以根目录 [`README.md`](../README.md) 为准。2026-12-29 已定位 `DEEPSEEK_API_KEY` 的 401 原因：Windows 机器环境变量值带字面量双引号（`"sk-…6491"`），项目已自动去引号；官方 DeepSeek 现已有效，历史评估使用 TONGJI `DeepSeek-V4.1-Flash`。
 
 ![UI 初始界面](docs/ui_initial.png)
 ![排程结果](docs/ui_plan.png)
@@ -64,7 +66,7 @@ $PY = "D:\ProgramFiles\miniconda3\envs\sklearn-env\python.exe"
 # 4) 离线评估（与 UI 共用 EnergyAgent.run）
 & $PY eval/run_eval.py
 
-# 5) 单元/集成测试（30 项）
+# 5) 单元/集成测试（31 项）
 & $PY -m unittest discover -s tests -v
 
 # 6) 启动交互界面 → http://127.0.0.1:8501
@@ -366,7 +368,7 @@ our_agent/
     tool_calls.jsonl / events.jsonl
     sample_tool_calls.jsonl
     download_steps.log / build_dataset.log / train.log / eval.log / tests.log
-  tests/test_core.py         # 30 项单元/集成测试
+  tests/test_core.py         # 31 项单元/集成测试
   docs/
     report_draft.md          # 报告草稿（≤15页目标）
     demo_video_script.md     # 3–5 分钟视频脚本
@@ -383,7 +385,7 @@ our_agent/
 
 ```powershell
 & $PY -m unittest discover -s tests -v
-# Ran 30 tests ... OK
+# Ran 31 tests ... OK
 ```
 
 覆盖：PII/注入/输出检查；排程不重叠/冲突/超载/低状态/时段/估时优先级；目标日标签泄漏（改 D 标签特征不变）；手写模型学习能力；`predict_state` 分数/日志/固定 09:00/其他用户/睡眠 override；健康App读取/手动覆盖/冲突提示；白名单；重试（失败尝试 + 成功共 2 条日志）；Agent 注入拦截、排程分数一致、多轮反馈保留原预测、健康App/手动流程、天气单工具；评估任务文件满足 ≥10/≥5/≥3。

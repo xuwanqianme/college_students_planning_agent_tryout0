@@ -7,7 +7,7 @@
 [![Model](https://img.shields.io/badge/model-state__model__v2-4f46e5)](#5-训练方法与训练效果)
 [![Tools](https://img.shields.io/badge/tools-9-0f766e)](#6-llm-工具与-agent-实现)
 [![LLM](https://img.shields.io/badge/LLM-auto%20%7C%20DeepSeek%20%7C%20Mock-111827)](#7-llm-接入与-api-配置)
-[![Tests](https://img.shields.io/badge/tests-30%20passed-15803d)](#10-复现测试与评估)
+[![Tests](https://img.shields.io/badge/tests-31%20passed-15803d)](#10-复现测试与评估)
 [![Release](https://img.shields.io/badge/release-v2.0.0-0f766e)](https://github.com/xuwanqianme/college_students_planning_agent_tryout0/releases/tag/v2.0.0)
 
 ![UI 初始界面](docs/ui_initial.png)
@@ -109,7 +109,9 @@ LLM_BASE_URL=https://api.deepseek.com/v1
 LLM_MODEL=deepseek-chat
 ```
 
-> **本机实测**：环境变量里的 `DEEPSEEK_API_KEY` 存在但返回 **HTTP 401 invalid**；DSH 本机凭据里的 `TONGJI_AI_API_KEY` 对 `https://agi.tongji.edu.cn/v1` 有效，模型 `DeepSeek-V4.1-Flash`。`auto` 模式会自动跳过无效 key，使用有效主机网关；都不可用时回退 MockLLM。详见 [`docs/llm_check.txt`](docs/llm_check.txt)。
+> **本机实测（2026-12-29 更新）**：`DEEPSEEK_API_KEY` 在 Windows **机器环境变量**中被存成了带**字面量双引号**的值（`"sk-…6491"`，37 字符；实际 key 35 字符），直接发送会得到 **HTTP 401**（错误里出现的 `****491\"` 就是引号）。项目现在会自动去除 key 首尾的引号/空白（`normalize_api_key`），去除后该 key **有效**（`/models` 200），`auto` 会优先使用官方 `https://api.deepseek.com/v1` / `deepseek-chat`；`TONGJI_AI_API_KEY`（DSH 凭据，`DeepSeek-V4.1-Flash`）也有效。已用官方 DeepSeek 做单轮工具调用 smoke test，通过。详见 [`docs/llm_check.txt`](docs/llm_check.txt)。
+>
+> **如何彻底清理环境变量**：见 §12 FAQ「DEEPSEEK_API_KEY 显示 present 但 valid=False」。
 
 ### 常用启动参数
 
@@ -370,25 +372,26 @@ EnergyAgent ── Guardrails (PII/注入/输出)
 
 ### 7.2 主机 API 自动检测
 
-`src/agent/llm.py` 启动时按顺序检查：进程环境 → Windows 持久化环境 → 项目 `.env`（gitignored）→ DSH 本机凭据 `~/.dsh/.credentials.yaml` 的 `TONGJI_AI_API_KEY`；每个候选 key 用 `GET {base_url}/models` 验证，**第一个有效的**被使用，否则 MockLLM。
+`src/agent/llm.py` 启动时按顺序检查：进程环境（含 `.env`，gitignored）→ Windows **用户**环境 → Windows **机器**环境 → DSH 本机凭据 `~/.dsh/.credentials.yaml` 的 `TONGJI_AI_API_KEY`；每个候选 key 用 `GET {base_url}/models` 验证，**第一个有效的**被使用，否则 MockLLM。所有 key 都会做 `normalize_api_key`（去掉首尾空白和误加的双/单引号）。
 
 ```powershell
 python scripts/check_llm.py       # 只显示后 4 位，不打印密钥
 python start.py --check
 ```
 
-**本机检查结果（2026-12-25/26）**：
+**本机检查结果（2026-12-29 更新）**：
 
-- `DEEPSEEK_API_KEY`：Windows 机器环境变量中存在，但官方 `https://api.deepseek.com/v1` 返回 **HTTP 401 invalid** → 不可用；
-- `TONGJI_AI_API_KEY`：DSH 凭据，对 `https://agi.tongji.edu.cn/v1` 有效，`DeepSeek-V4.1-Flash` 支持工具调用 → 自动选用；
-- 因此当前 UI 默认运行 `openai:DeepSeek-V4.1-Flash`，不再用 MockLLM；若网关/Key 不可用才回退。
+- `DEEPSEEK_API_KEY`：Windows 机器环境变量中存在，但值被存成 `"sk-…6491"`（含**字面量双引号**，总长 37；实际 key 35）→ 直接发送会 **HTTP 401**（错误中显示 `****491\"`）。`normalize_api_key` 去掉外层引号后 `/models` 返回 **200，有效**；
+- `TONGJI_AI_API_KEY`：DSH 凭据，对 `https://agi.tongji.edu.cn/v1` 有效，`DeepSeek-V4.1-Flash` 支持工具调用；
+- 当前 `auto` 会优先使用 `DEEPSEEK_API_KEY` → `https://api.deepseek.com/v1` / `deepseek-chat`（单轮工具调用 smoke test 已通过）；TONGJI 作为后备也有效；都不可用才回退 MockLLM；
+- 历史 21 条 Agent 评估（`eval/real/`）是在修复前使用 TONGJI `DeepSeek-V4.1-Flash` 跑的；官方 DeepSeek 的 21 条完整评估尚未重跑。
 
 ### 7.3 支持的 Provider
 
 | Provider | base_url | 默认模型 | 说明 |
 |---|---|---|---|
 | `auto` | 自动 | 自动 | 检查环境/.env/DSH；跳过无效 key；都无效则 Mock |
-| `deepseek` | `https://api.deepseek.com/v1` | `deepseek-chat` | 需要有效 DeepSeek Key（本机当前 401） |
+| `deepseek` | `https://api.deepseek.com/v1` | `deepseek-chat` | 本机 key 有效（自动去外层引号后）；也支持手动填 key |
 | `tongji` | `https://agi.tongji.edu.cn/v1` | `DeepSeek-V4.1-Flash` | 同济 AI 网关；DSH 凭据可用 auto 复用 |
 | `openai` | `https://api.openai.com/v1` | `gpt-4o-mini` | OpenAI 官方 |
 | `custom` | 自定义 | 自定义 | 任意 OpenAI-compatible 网关 |
@@ -412,7 +415,7 @@ python start.py --check
 | `python scripts/train.py` | 训练 + 选型 + 测试（`--validation-only` 只跑验证集） |
 | `python eval/run_eval.py --llm auto --out-dir eval/real` | 真实 LLM 评估 |
 | `python eval/run_eval.py --llm mock --out-dir eval/mock` | MockLLM 评估 |
-| `python -m unittest discover -s tests -v` | 30 项单元/集成测试 |
+| `python -m unittest discover -s tests -v` | 31 项单元/集成测试 |
 | `python scripts/demo.py` | 生成演示 transcript + 样例日志 |
 
 ### 8.2 HTTP API（`app.py`）
@@ -516,7 +519,7 @@ UI、离线评估、脚本都调用同一个 `EnergyAgent.run()`。
 │   └── raw/                  # 原始数据（约 1.35GB；gitignore，可重下）
 ├── dist/                     # 模型/工具包 + manifest + 上传说明
 ├── eval/                     # 21 条任务、real/mock 结果、失败案例
-├── tests/                    # 30 项测试
+├── tests/                    # 31 项测试
 ├── scripts/                  # 训练/评估/导出/拉取/检查/演示/下载
 ├── logs/                     # JSONL 日志 + 样例
 └── docs/                     # 说明、报告、视频脚本、GitHub 上传指南、截图
@@ -540,7 +543,7 @@ $PY = "D:\ProgramFiles\miniconda3\envs\sklearn-env\python.exe"   # 或你的 pyt
 & $PY -m unittest discover -s tests -v
 ```
 
-**测试**：30 项全部通过（`tests/test_core.py`），覆盖 PII/注入/输出检查、排程约束、目标日标签泄漏、手写模型、`predict_state` 固定 09:00/其他用户/健康覆盖、白名单/重试、多轮反馈保留原预测、健康App/手动流程、评估任务文件等。
+**测试**：31 项全部通过（`tests/test_core.py`），覆盖 PII/注入/输出检查、排程约束、目标日标签泄漏、手写模型、`predict_state` 固定 09:00/其他用户/健康覆盖、白名单/重试、多轮反馈保留原预测、健康App/手动流程、评估任务文件等。
 
 **Agent 评估（21 条：17 正式 + 4 注入；12 条多步）**：
 
@@ -590,6 +593,7 @@ git push -u origin main
 | 问题 | 原因 | 解决 |
 |---|---|---|
 | 启动后显示 MockLLM | 没有有效 API；或 `.env` 里 `LLM_PROVIDER=mock` | 点 **⚙ 设置 / API** 配置；`python scripts/check_llm.py`；`DEEPSEEK_API_KEY` 可能 401 |
+| `DEEPSEEK_API_KEY` 显示 present 但 valid=False / 401 | 值被存成带**字面量引号**（如 `"sk-…491"`，错误里显示 `****491\"`）；key 本身可能有效 | 项目已自动去引号；要彻底清理环境变量见下方命令 |
 | 设置面板保存失败 | Key 无效 / base_url 错 / 网络不通 | 检查 Key、`base_url` 以 `/v1` 结尾；先“自动检测主机 API”或“暂用 MockLLM” |
 | 模型未就绪 | 精简克隆未带 `models/` | `python scripts/fetch_model.py`，或设置 `MODEL_BUNDLE_URL`/Release；`python start.py --fetch-model` |
 | 模型拉取失败 | 未配置 Release / 网络 | 本地运行 `python scripts/export_release.py` 生成 `dist/`；或用 `--bundle dist/...` |
@@ -601,6 +605,29 @@ git push -u origin main
 | 训练/画图环境问题 | 本机 numpy BLAS 与 matplotlib 不兼容 | 训练/UI/评估不依赖 matplotlib；`scripts/make_plots.py` 用另一 Python |
 | 修改后没生效 | 浏览器缓存/Agent 未重载 | 设置保存会热重载；静态资源强刷；改 Python 代码需重启 `start.py` |
 
+### DEEPSEEK_API_KEY 带引号问题（本机 2026-12-29 排查）
+
+- **现象**：`python scripts/check_llm.py` 显示 `DEEPSEEK_API_KEY` present 但 `valid=False`，错误为 `Authentication Fails, Your api key: ****491" is invalid`（末尾带 `"`）。
+- **原因**：Windows **机器环境变量** `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment\DEEPSEEK_API_KEY` 的 `REG_SZ` 值被存成了 `"sk-…6491"`（**包含字面量双引号**，37 字符；实际 key 35 字符）。请求把引号一起当成了 Bearer token，所以 401；去掉引号后同一个 key 返回 200，**key 本身有效**。
+- **项目修复**：`src/agent/llm.py` 新增 `normalize_api_key()`，在读取进程环境、Windows 用户/机器环境、`.env`、DSH 凭据时都去掉首尾空白和引号；`scripts/check_llm.py` 现在显示 DEEPSEEK `valid=True`，`auto` 会优先用 DeepSeek 官方 `deepseek-chat`。Windows 持久化环境改为**用户优先、机器兜底**（与 Windows 新进程的用户覆盖机器规则一致）。
+- **彻底清理（二选一）**：
+
+```powershell
+# A. 有管理员权限：清理机器级值（推荐）
+# 以“管理员身份”打开 PowerShell，然后：
+$k = [Environment]::GetEnvironmentVariable('DEEPSEEK_API_KEY', 'Machine')
+[Environment]::SetEnvironmentVariable('DEEPSEEK_API_KEY', $k.Trim().Trim('"'), 'Machine')
+# 之后重新打开终端/DSH；check_llm.py 应显示 ***6491 valid=True
+
+# B. 没有管理员权限：写一个干净的用户级值，覆盖机器级
+$k = [Environment]::GetEnvironmentVariable('DEEPSEEK_API_KEY', 'Machine')
+[Environment]::SetEnvironmentVariable('DEEPSEEK_API_KEY', $k.Trim().Trim('"'), 'User')
+# 本项目会优先读取用户级值；新开的终端/程序也会用用户级覆盖机器级
+```
+
+- **不改环境变量的临时方案**：`python start.py --setup` 或网页 **⚙ 设置 / API** 填入干净 key（写入 `.env`，`LLM_API_KEY` 优先级最高）；或继续用有效的 `TONGJI_AI_API_KEY`。
+- **不要**用 `setx DEEPSEEK_API_KEY "\"sk-...\""` 这类嵌套引号写法；用 `[Environment]::SetEnvironmentVariable` 最稳。不要把 key 写进 README/日志/命令历史。
+
 ---
 
 ## 13. 已知限制与文档索引
@@ -610,7 +637,7 @@ git push -u origin main
 1. 睡眠质量 0.560 仍略弱于个人 7 日中位数 0.522；纯个人基线不替换模型，差距如实报告。
 2. 冷启动仅与全局中位数持平（0.779/0.557/0.552），是 population prior，不是个性化预测。
 3. known-user test 仅 14 人/452 行；验证 22 人与测试 14 人不同；0.01–0.02 差异需谨慎。
-4. 真实 LLM 评估 21 条全过，但任务集小、由本项目编写；真实延迟均值 15.1s、P95 62.5s（波动）；官方 DeepSeek 因 key 401 未测。
+4. 真实 LLM 评估 21 条全过，但任务集小、由本项目编写；真实延迟均值 15.1s、P95 62.5s（波动）；历史评估使用 TONGJI `DeepSeek-V4.1-Flash`；官方 DeepSeek 已完成单轮工具调用 smoke test，21 条完整评估尚未重跑。
 5. 健康App数据是模拟的；真实健康软件接入需授权/隐私合规。
 6. AWARE 屏幕/通话/活动识别未纳入；天气/事件未单独消融。
 7. 报告/视频/团队分工/zip 命名仍需人工定稿；草稿/模板在 `docs/`。
